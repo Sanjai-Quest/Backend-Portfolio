@@ -5,6 +5,11 @@ import { profile, routes } from "../data/content";
 import { CommandPalette } from "../components/CommandPalette";
 import { Container, GithubIcon, LinkedinIcon, MethodBadge, Monogram } from "../components/ui/primitives";
 import { useSpotlight } from "../hooks/motion";
+import { Backdrop, type BackdropScene } from "../components/Backdrop";
+
+/** Each page gets a backdrop that matches what it is about. */
+const sceneFor = (path: string): BackdropScene =>
+  path.startsWith("/about") ? "terrain" : path.startsWith("/projects") ? "circuit" : path.startsWith("/contact") ? "signal" : "gateway";
 
 /** Scroll to top on route change, or to the hash target if present. */
 function useScrollManagement() {
@@ -69,14 +74,15 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   }, [menuOpen]);
 
   const current = routes.find((r) => r.path === location.pathname);
+  const scene = sceneFor(location.pathname);
 
   return (
     <div className="relative isolate min-h-screen">
-      <div className="site-backdrop" aria-hidden="true">
+      <div className="site-backdrop" data-scene={scene} aria-hidden="true">
         <div className="aurora aurora-1" />
         <div className="aurora aurora-2" />
         <div className="aurora aurora-3" />
-        <div className="dot-grid" />
+        <Backdrop scene={scene} />
         <div className="vignette" />
         <div className="grain-tile" />
       </div>

@@ -22,6 +22,8 @@
 
 Press <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> anywhere to open the command palette.
 
+Each page also has its own full-page backdrop, drawn on one fixed canvas that follows the scroll: request packets streaming along fibre lanes on Home, a topographic map you fly over on About, a blueprint grid with circuit traces and a scan beam on Projects, and radar rings with waveforms on Contact. Static layers are pre-rendered, frames are capped at 30 fps, the loop stops in background tabs, and reduced motion gets a still frame.
+
 ### Run it — one simulation per project
 
 Each simulation sits inside its own case study, next to the architecture diagram, so the flow and the system it belongs to are on one screen. `/projects?run=<id>#<id>` opens one directly. The old `/architecture` and `/lab` URLs redirect here.
@@ -72,6 +74,7 @@ src/
   data/diagrams.ts     # architecture diagrams as data (nodes + orthogonal edges)
   components/
     ArchDiagram.tsx    # one SVG renderer for every diagram, with animated packets
+    Backdrop.tsx       # full-page canvas backdrop, one scene per page (traffic, terrain, circuit, signal)
     Globe.tsx          # hero canvas: dotted globe with request arcs (pauses off-screen)
     SignalField.tsx    # page-header canvas: a live request graph
     FlightPath.tsx     # scroll-driven plane on the About milestones timeline
