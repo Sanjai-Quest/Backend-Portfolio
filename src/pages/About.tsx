@@ -1,10 +1,10 @@
 import React, { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Award, Expand, GraduationCap, Info, Quote } from "lucide-react";
+import { ArrowRight, Award, Expand, GraduationCap, Info, Play, Quote } from "lucide-react";
 import { education, engineeringFocus, experience, glossary, milestones, profile, toolbox } from "../data/content";
 import { Seo } from "../components/Seo";
 import { Lightbox } from "../components/Lightbox";
-import { ButtonLink, Chip, Container, MethodBadge, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
+import { ButtonLink, Chip, Container, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
 
 export const About: React.FC = () => {
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
@@ -22,15 +22,14 @@ export const About: React.FC = () => {
       <header className="relative overflow-hidden border-b border-line">
         <div className="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true" />
         <Container className="relative grid items-center gap-12 pb-16 pt-16 md:pt-24 lg:grid-cols-[1.4fr_1fr] lg:pb-24">
-          <Reveal>
-            <div className="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-ink-3">
-              <span className="rounded-md bg-ok/10 px-1.5 py-0.5 font-semibold text-ok ring-1 ring-inset ring-ok/25">200 OK</span>
-              <MethodBadge method="GET" />
+          <div className="animate-fade-up">
+            <p className="mb-7 flex items-center gap-3 font-mono text-[12px] text-ink-3">
+              <span className="text-ok">GET</span>
               <span className="text-ink-2">/about</span>
-              <span aria-hidden="true">→</span>
-              <span>identity-service</span>
-            </div>
-            <h1 className="font-display text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.005em] text-ink sm:text-6xl">
+              <span aria-hidden="true" className="h-px w-8 bg-line-strong" />
+              <span>200 OK</span>
+            </p>
+            <h1 className="font-display text-[2.7rem] font-semibold leading-[1.02] tracking-[-0.015em] text-ink sm:text-6xl lg:text-[4.2rem]">
               I don't stop after understanding a concept — <span className="text-accent">I build it.</span>
             </h1>
             <div className="mt-8 max-w-2xl space-y-4 text-lg leading-relaxed text-ink-2">
@@ -41,9 +40,9 @@ export const About: React.FC = () => {
             <div className="mt-8">
               <StatusPill>{profile.status}</StatusPill>
             </div>
-          </Reveal>
+          </div>
 
-          <Reveal delay={0.1}>
+          <div className="animate-fade-up [animation-delay:120ms]">
             <div className="panel corners mx-auto max-w-sm overflow-hidden">
               <img src={profile.photo} alt={`Portrait of ${profile.name}`} width={720} height={1080} className="aspect-[4/4.2] w-full object-cover object-top" />
               <dl className="divide-y divide-line font-mono text-[12.5px]">
@@ -60,16 +59,14 @@ export const About: React.FC = () => {
                 ))}
               </dl>
             </div>
-          </Reveal>
+          </div>
         </Container>
       </header>
 
       {/* Experience */}
       <section id="experience" aria-labelledby="exp-h" className="py-24 md:py-28">
         <Container>
-          <Reveal>
-            <SectionHeading id="exp-h" path="/experience" title="Professional experience" />
-          </Reveal>
+          <SectionHeading id="exp-h" index="01" eyebrow="Experience" title="Professional experience." />
           <Reveal>
             <article className="panel corners grid gap-10 p-6 md:p-10 lg:grid-cols-[280px_1fr]">
               <div>
@@ -87,16 +84,17 @@ export const About: React.FC = () => {
                 <ul className="space-y-5">
                   {experience.bullets.map((b) => (
                     <li key={b} className="flex gap-4 text-[16px] leading-relaxed text-ink-2">
-                      <span aria-hidden="true" className="mt-3 h-1 w-3 shrink-0 rounded-full bg-accent/70" />
+                      <span aria-hidden="true" className="mt-[10px] h-[5px] w-[5px] shrink-0 rotate-45 bg-accent/80" />
                       <span>{b}</span>
                     </li>
                   ))}
                 </ul>
                 <Link
-                  to="/architecture#cache"
+                  to="/projects?run=devsecwatch#devsecwatch"
                   className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm text-ink-2 transition-colors hover:border-accent/50 hover:text-accent"
                 >
-                  The lab's cache hit/miss simulation is inspired by this latency win
+                  <Play size={13} aria-hidden="true" />
+                  Watch the same cache idea run inside DevSecWatch
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
@@ -108,9 +106,7 @@ export const About: React.FC = () => {
       {/* Timeline */}
       <section id="timeline" aria-labelledby="tl-h" className="pb-24 md:pb-28">
         <Container>
-          <Reveal>
-            <SectionHeading id="tl-h" path="/bio/milestones" title="Milestones" lede="In order. Each one shipped something." />
-          </Reveal>
+          <SectionHeading id="tl-h" index="02" eyebrow="Milestones" title="In order. Each one shipped something." />
           <ol className="relative">
             <span aria-hidden="true" className="absolute bottom-4 left-[7px] top-2 w-px bg-gradient-to-b from-line-strong via-line-strong to-transparent md:left-[167px]" />
             {milestones.map((m) => (
@@ -192,9 +188,7 @@ export const About: React.FC = () => {
       {/* Toolbox + focus + education */}
       <section aria-labelledby="tb-h" className="pb-24 md:pb-28">
         <Container>
-          <Reveal>
-            <SectionHeading id="tb-h" path="/capabilities" title="Toolbox & focus" />
-          </Reveal>
+          <SectionHeading id="tb-h" index="03" eyebrow="Toolbox" title="Toolbox and focus." />
           <div className="grid gap-6 lg:grid-cols-3">
             <Reveal className="lg:col-span-2">
               <div className="panel h-full p-6 md:p-8">
@@ -248,22 +242,21 @@ export const About: React.FC = () => {
       {/* Transparency */}
       <section aria-labelledby="tr-h" className="pb-24 md:pb-28">
         <Container>
-          <Reveal>
-            <SectionHeading id="tr-h" path="/architecture_disclosure" title="How this site is actually built" />
-          </Reveal>
+          <SectionHeading id="tr-h" index="04" eyebrow="Disclosure" title="How this site is actually built." />
           <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
             <Reveal>
               <div className="panel h-full p-6 md:p-8">
                 <Info size={20} className="text-info" aria-hidden="true" />
                 <div className="mt-4 space-y-4 text-[15.5px] leading-relaxed text-ink-2">
                   <p>
-                    <strong className="font-semibold text-ink">Frontend stack:</strong> React, TypeScript, Vite, Tailwind CSS, Framer Motion, React
-                    Router.
+                    <strong className="font-semibold text-ink">Frontend stack:</strong> React, TypeScript, Vite, Tailwind CSS and React Router.
+                    Animations are plain CSS, the Web Animations API and one canvas, with no animation library.
                   </p>
                   <p>
-                    There is <strong className="font-semibold text-ink">no real backend service</strong> behind this site. Caching, event publishing,
-                    and queue processing are represented visually — through animation and simulated data — to teach the concepts, not to run real
-                    infrastructure for a portfolio page. The one genuinely real server-side call on the whole site is the contact form.
+                    There is <strong className="font-semibold text-ink">no real backend service</strong> behind this site. The scan pipeline and
+                    the claim stream in the Run it tabs are simulations, made with animation and sample data to explain each project. They do
+                    not run real infrastructure. The PlanWizz solver is the exception: it is a real backtracking search running in your browser.
+                    The only real server-side call on the whole site is the contact form.
                   </p>
                   <p>
                     If you want to see these concepts running for real, that's what DevSecWatch (Redis, RabbitMQ, PostgreSQL, Spring Boot

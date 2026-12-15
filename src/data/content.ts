@@ -98,7 +98,7 @@ export const capabilities: Capability[] = [
     proof: [
       { label: "Retech −38%", href: "/about#experience" },
       { label: "DevSecWatch", href: "/projects#devsecwatch" },
-      { label: "Cache lab", href: "/architecture#cache" },
+      { label: "Run the scan cache", href: "/projects?run=devsecwatch#devsecwatch" },
     ],
   },
   {
@@ -107,7 +107,7 @@ export const capabilities: Capability[] = [
     proof: [
       { label: "DevSecWatch", href: "/projects#devsecwatch" },
       { label: "TriNetra", href: "/projects#trinetra" },
-      { label: "Queue lab", href: "/architecture#queue" },
+      { label: "Run the scan queue", href: "/projects?run=devsecwatch#devsecwatch" },
     ],
   },
   {
@@ -115,7 +115,7 @@ export const capabilities: Capability[] = [
     description: "Modeling systems around events and asynchronous message flow rather than tight coupling.",
     proof: [
       { label: "TriNetra", href: "/projects#trinetra" },
-      { label: "Event lab", href: "/architecture#events" },
+      { label: "Run the claim stream", href: "/projects?run=trinetra#trinetra" },
     ],
   },
   {
@@ -138,8 +138,8 @@ export const capabilities: Capability[] = [
     name: "System Design",
     description: "Breaking a single monolith's worth of responsibility into services that scale and fail independently.",
     proof: [
-      { label: "Architecture lab", href: "/architecture" },
       { label: "Case studies", href: "/projects" },
+      { label: "Run the CSP solver", href: "/projects?run=planwizz#planwizz" },
     ],
   },
 ];
@@ -182,6 +182,8 @@ export interface Project {
   diagramCaption: string;
   altText: string;
   featured?: boolean;
+  /** Label of the in-page simulation, when the project has one. */
+  sim?: string;
 }
 
 export const projects: Project[] = [
@@ -212,6 +214,7 @@ export const projects: Project[] = [
     repoLink: "https://github.com/Sanjai-Quest/DevSecWatch",
     diagramCaption:
       "Scan jobs are queued asynchronously in RabbitMQ; workers clone the repo, check Redis before calling scanners, persist reports to PostgreSQL and ask the AI service to explain the findings.",
+    sim: "Scan pipeline",
     altText:
       "Architecture diagram of DevSecWatch. A Vite client talks to a Spring Boot gateway API, which reads from Redis and PostgreSQL and publishes scan jobs to RabbitMQ. A Spring Boot worker service consumes jobs, uses Redis and PostgreSQL, and calls a FastAPI AI service, which queries the Groq LLM or the OSV vulnerability API.",
     featured: true,
@@ -243,6 +246,7 @@ export const projects: Project[] = [
     repoLink: "https://github.com/Sanjai-Quest/TriNetra-AI",
     diagramCaption:
       "A return claim triggers five fraud checks running at the same time — on the photo, receipt, carrier record, customer history, and account links. Results combine into one risk score.",
+    sim: "Claim stream",
     altText:
       "Architecture diagram of TriNetra AI. A customer portal and an admin dashboard go through a Traefik API gateway to a Spring Boot return API, a FastAPI fraud engine and a NetworkX graph service. Events flow into a Redpanda stream, fan out to five Celery fraud-detection workers, and are combined by a score aggregator that writes results to Redis and audit logs to PostgreSQL. Prometheus and Grafana observe the stream.",
     featured: true,
@@ -272,6 +276,7 @@ export const projects: Project[] = [
     repoLink: "https://github.com/Sanjai-Quest/PlanWiz_TimeTable-SEC",
     warning: "Hosted on a free-tier plan — the first request may take 20–50s while the instance wakes up.",
     diagramCaption: "PDF inputs run through the Spring API service, which parses them and hands the constraints to the CSP solver.",
+    sim: "CSP solver",
     altText:
       "Architecture diagram of PlanWizz. A React frontend calls a Spring Boot API core, which parses raw documents with a PDF parser and routes scheduling constraints to a CSP engine.",
     featured: true,
@@ -427,9 +432,8 @@ export interface RouteDef {
 }
 
 export const routes: RouteDef[] = [
-  { path: "/", method: "GET", label: "Gateway", service: "gateway-service" },
-  { path: "/about", method: "GET", label: "Identity", service: "identity-service" },
-  { path: "/projects", method: "GET", label: "Projects", service: "catalog-service" },
-  { path: "/architecture", method: "GET", label: "Lab", service: "topology-service" },
+  { path: "/", method: "GET", label: "Home", service: "gateway-service" },
+  { path: "/about", method: "GET", label: "About", service: "identity-service" },
+  { path: "/projects", method: "GET", label: "Work", service: "catalog-service" },
   { path: "/contact", method: "POST", label: "Contact", service: "messaging-service" },
 ];

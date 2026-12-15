@@ -1,10 +1,9 @@
 import React, { Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 const Home = React.lazy(() => import("../pages/Home").then((m) => ({ default: m.Home })));
 const About = React.lazy(() => import("../pages/About").then((m) => ({ default: m.About })));
 const Projects = React.lazy(() => import("../pages/Projects").then((m) => ({ default: m.Projects })));
-const Architecture = React.lazy(() => import("../pages/Architecture").then((m) => ({ default: m.Architecture })));
 const Contact = React.lazy(() => import("../pages/Contact").then((m) => ({ default: m.Contact })));
 const NotFound = React.lazy(() => import("../pages/NotFound").then((m) => ({ default: m.NotFound })));
 
@@ -21,8 +20,9 @@ export const AppRouter: React.FC = () => (
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/projects" element={<Projects />} />
-      <Route path="/architecture" element={<Architecture />} />
-      <Route path="/lab" element={<Architecture />} />
+      {/* The old Lab page now lives inside each case study's "Run it" tab. */}
+      <Route path="/architecture" element={<Navigate to="/projects?run=devsecwatch#devsecwatch" replace />} />
+      <Route path="/lab" element={<Navigate to="/projects?run=devsecwatch#devsecwatch" replace />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

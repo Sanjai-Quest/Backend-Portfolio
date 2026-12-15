@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "../../hooks/motion";
 
 /* -------------------------------------------------------------------------- */
 /* Sequencing — cancellable sleeps + packets that resolve when they land       */
@@ -21,7 +21,7 @@ export interface PacketState {
   duration: number;
 }
 
-class Cancelled extends Error {}
+export class Cancelled extends Error {}
 
 const stamp = () => {
   const d = new Date();
@@ -56,7 +56,7 @@ export function useSim() {
 
   const log = useCallback((level: Level, msg: string) => {
     if (!alive.current) return;
-    setLogs((prev) => [...prev.slice(-60), { id: ++seq.current, ts: stamp(), level, msg }]);
+    setLogs((prev) => [...prev.slice(-80), { id: ++seq.current, ts: stamp(), level, msg }]);
   }, []);
 
   /** Animate a packet between two stage coordinates (percentages). */

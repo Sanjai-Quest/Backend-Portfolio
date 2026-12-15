@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 
 export const Lightbox: React.FC<{ image: { src: string; alt: string } | null; onClose: () => void }> = ({ image, onClose }) => {
@@ -18,16 +17,12 @@ export const Lightbox: React.FC<{ image: { src: string; alt: string } | null; on
   }, [image, onClose]);
 
   return (
-    <AnimatePresence>
-      {image && (
-        <motion.div
+    image && (
+        <div
           role="dialog"
           aria-modal="true"
           aria-label={image.alt}
-          className="fixed inset-0 z-[75] flex items-center justify-center bg-bg/90 p-4 backdrop-blur-md"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          className="pop-in fixed inset-0 z-[75] flex items-center justify-center bg-bg/95 p-4"
           onClick={onClose}
         >
           <button
@@ -39,18 +34,14 @@ export const Lightbox: React.FC<{ image: { src: string; alt: string } | null; on
           >
             <X size={18} />
           </button>
-          <motion.figure
+          <figure
             className="m-0 max-h-full max-w-4xl"
-            initial={{ scale: 0.96 }}
-            animate={{ scale: 1 }}
-            exit={{ scale: 0.98 }}
             onClick={(e) => e.stopPropagation()}
           >
             <img src={image.src} alt={image.alt} className="max-h-[82vh] w-auto rounded-xl border border-line-strong object-contain" />
             <figcaption className="mt-3 text-center text-sm text-ink-3">{image.alt}</figcaption>
-          </motion.figure>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </figure>
+        </div>
+      )
   );
 };

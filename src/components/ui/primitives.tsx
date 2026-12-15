@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { observeReveal } from "../../hooks/motion";
 import type { LucideIcon } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
@@ -42,31 +42,55 @@ export const MethodBadge: React.FC<{ method: string; className?: string }> = ({ 
 };
 
 /* -------------------------------------------------------------------------- */
-/* Section heading                                                             */
+/* Symbols — the site's visual language is orthogonal routing lines           */
+/* -------------------------------------------------------------------------- */
+
+/** SL monogram: the S is a routed request (source node → sink node), the L is
+ *  the rail it runs on. Drawn on a 40-unit grid so every stroke is crisp. */
+export const Monogram: React.FC<{ size?: number; className?: string }> = ({ size = 36, className = "" }) => (
+  <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true" className={className}>
+    <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="10" fill="var(--color-surface-3)" stroke="var(--color-line-strong)" strokeWidth="1.5" />
+    <path d="M30 9.5 V30.5 H9" fill="none" stroke="var(--color-ink-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M24.5 9.5 H10 V18 H24.5 V25.5 H10" fill="none" stroke="var(--color-accent)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="24.5" cy="9.5" r="2.6" fill="var(--color-accent)" />
+    <circle cx="9.5" cy="30.5" r="2.2" fill="var(--color-bg)" stroke="var(--color-ink-3)" strokeWidth="1.6" />
+  </svg>
+);
+
+/** A small routed line with a source node, used as a section marker. */
+export const RouteMark: React.FC<{ className?: string }> = ({ className = "" }) => (
+  <svg viewBox="0 0 48 12" width="48" height="12" aria-hidden="true" className={className}>
+    <circle cx="4" cy="8" r="3" fill="var(--color-accent)" />
+    <path d="M8 8 H26 V3.5 H47" fill="none" stroke="var(--color-line-strong)" strokeWidth="1.5" />
+  </svg>
+);
+
+/* -------------------------------------------------------------------------- */
+/* Section heading — editorial index + title                                  */
 /* -------------------------------------------------------------------------- */
 
 export const SectionHeading: React.FC<{
-  method?: string;
-  path: string;
+  index?: string;
+  eyebrow: string;
   title: React.ReactNode;
   lede?: React.ReactNode;
   action?: React.ReactNode;
   id?: string;
-}> = ({ method = "GET", path, title, lede, action, id }) => (
-  <div className="mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
-    <div className="max-w-2xl">
-      <div className="mb-4 flex items-center gap-2 font-mono text-xs text-ink-3">
-        <MethodBadge method={method} />
-        <span className="text-ink-2">{path}</span>
-        <span aria-hidden="true" className="h-px w-10 bg-line-strong" />
+}> = ({ index, eyebrow, title, lede, action, id }) => (
+  <Reveal className="mb-12 grid gap-6 md:mb-16 md:grid-cols-[1fr_auto] md:items-end">
+    <div className="max-w-3xl">
+      <div className="mb-5 flex items-center gap-3 font-mono text-[11.5px] uppercase tracking-[0.2em] text-ink-3">
+        {index && <span className="text-accent">{index}</span>}
+        <RouteMark />
+        <span>{eyebrow}</span>
       </div>
-      <h2 id={id} className="font-display text-3xl font-semibold tracking-[-0.005em] text-ink md:text-[2.75rem] md:leading-[1.1]">
+      <h2 id={id} className="font-display text-[2.15rem] font-semibold leading-[1.06] tracking-[-0.01em] text-ink md:text-[3.25rem]">
         {title}
       </h2>
-      {lede && <p className="mt-4 text-base leading-relaxed text-ink-2 md:text-lg">{lede}</p>}
+      {lede && <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-2 md:text-lg">{lede}</p>}
     </div>
     {action && <div className="shrink-0">{action}</div>}
-  </div>
+  </Reveal>
 );
 
 /* -------------------------------------------------------------------------- */
@@ -172,27 +196,25 @@ export const Button: React.FC<
 );
 
 /* -------------------------------------------------------------------------- */
-/* Reveal on scroll                                                            */
+/* Reveal on scroll (CSS transition + one shared IntersectionObserver)        */
 /* -------------------------------------------------------------------------- */
 
-export const Reveal: React.FC<{ children: React.ReactNode; delay?: number; className?: string; y?: number }> = ({
-  children,
-  delay = 0,
-  className,
-  y = 18,
-}) => {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+export const Reveal: React.FC<{
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+  as?: "div" | "li" | "section" | "article";
+}> = ({ children, delay = 0, className, as: Tag = "div" }) => {
+  const ref = React.useRef<HTMLElement>(null);
+  React.useEffect(() => (ref.current ? observeReveal(ref.current) : undefined), []);
   return (
-    <motion.div
+    <Tag
+      ref={ref as React.Ref<never>}
       className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+      style={delay ? ({ "--reveal-delay": `${Math.round(delay * 1000)}ms` } as React.CSSProperties) : undefined}
     >
       {children}
-    </motion.div>
+    </Tag>
   );
 };
 
@@ -201,34 +223,34 @@ export const Reveal: React.FC<{ children: React.ReactNode; delay?: number; class
 /* -------------------------------------------------------------------------- */
 
 export const Container: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = "" }) => (
-  <div className={`mx-auto w-full max-w-[1200px] px-5 sm:px-8 ${className}`}>{children}</div>
+  <div className={`mx-auto w-full max-w-[1240px] px-5 sm:px-8 ${className}`}>{children}</div>
 );
 
 export const PageHeader: React.FC<{
   method?: string;
   path: string;
-  service: string;
   title: React.ReactNode;
   lede: React.ReactNode;
   children?: React.ReactNode;
-}> = ({ method = "GET", path, service, title, lede, children }) => (
+  aside?: React.ReactNode;
+}> = ({ method = "GET", path, title, lede, children, aside }) => (
   <header className="relative overflow-hidden border-b border-line">
     <div className="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true" />
-    <Container className="relative pb-14 pt-16 md:pb-20 md:pt-24">
-      <Reveal>
-        <div className="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-ink-3">
-          <span className="rounded-md bg-ok/10 px-1.5 py-0.5 font-semibold text-ok ring-1 ring-inset ring-ok/25">200 OK</span>
-          <MethodBadge method={method} />
+    <Container className={`relative grid gap-12 pb-16 pt-14 md:pb-24 md:pt-24 ${aside ? "lg:grid-cols-[1.35fr_1fr] lg:items-end" : ""}`}>
+      <div className="animate-fade-up">
+        <p className="mb-7 flex items-center gap-3 font-mono text-[12px] text-ink-3">
+          <span className={method === "POST" ? "text-mutation" : "text-ok"}>{method}</span>
           <span className="text-ink-2">{path}</span>
-          <span aria-hidden="true">→</span>
-          <span>{service}</span>
-        </div>
-        <h1 className="max-w-4xl font-display text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.005em] text-ink sm:text-6xl">
+          <span aria-hidden="true" className="h-px w-8 bg-line-strong" />
+          <span>200 OK</span>
+        </p>
+        <h1 className="max-w-4xl font-display text-[2.7rem] font-semibold leading-[1.02] tracking-[-0.015em] text-ink sm:text-6xl lg:text-[4.4rem]">
           {title}
         </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">{lede}</p>
+        <p className="mt-7 max-w-2xl text-lg leading-relaxed text-ink-2">{lede}</p>
         {children}
-      </Reveal>
+      </div>
+      {aside && <div className="animate-fade-up [animation-delay:120ms]">{aside}</div>}
     </Container>
   </header>
 );

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "../hooks/motion";
 import { RotateCcw } from "lucide-react";
 import { education, profile } from "../data/content";
 
@@ -42,12 +42,19 @@ const color: Record<NonNullable<Tok["c"]>, string> = {
 
 export const HeroTerminal: React.FC = () => {
   const reduce = useReducedMotion();
-  const [typed, setTyped] = useState(reduce ? COMMAND.length : 0);
-  const [lines, setLines] = useState(reduce ? RESPONSE.length : 0);
+  const box = useRef<HTMLDivElement>(null);
+  const inView = useInView(box, { once: true, rootMargin: "-80px" });
+  const [typed, setTyped] = useState(0);
+  const [lines, setLines] = useState(0);
   const [run, setRun] = useState(0);
 
   useEffect(() => {
-    if (reduce) return;
+    if (!inView) return;
+    if (reduce) {
+      setTyped(COMMAND.length);
+      setLines(RESPONSE.length);
+      return;
+    }
     setTyped(0);
     setLines(0);
     let i = 0;
@@ -64,14 +71,14 @@ export const HeroTerminal: React.FC = () => {
       setLines(l);
       if (l < RESPONSE.length) timer = setTimeout(streamNext, 70);
     };
-    timer = setTimeout(typeNext, 700);
+    timer = setTimeout(typeNext, 400);
     return () => clearTimeout(timer);
-  }, [reduce, run]);
+  }, [inView, reduce, run]);
 
   const done = lines >= RESPONSE.length;
 
   return (
-    <div className="panel corners overflow-hidden shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)]">
+    <div ref={box} className="panel corners h-full overflow-hidden">
       <div className="flex items-center justify-between border-b border-line bg-surface/70 px-4 py-2.5">
         <div className="flex items-center gap-1.5" aria-hidden="true">
           <span className="h-2.5 w-2.5 rounded-full bg-err/70" />
@@ -90,7 +97,7 @@ export const HeroTerminal: React.FC = () => {
         </button>
       </div>
       <pre
-        className="m-0 min-h-[318px] overflow-x-auto p-4 font-mono text-[12.5px] leading-[1.7] text-ink sm:p-5 sm:text-[13px]"
+        className="m-0 min-h-[340px] overflow-x-auto p-4 font-mono text-[11px] leading-[1.7] text-ink sm:p-5 sm:text-[13px]"
         aria-label={`Terminal: ${COMMAND} returns a JSON profile of ${profile.name}, ${profile.role}`}
       >
         <code>

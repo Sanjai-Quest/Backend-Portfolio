@@ -1,5 +1,6 @@
-import React, { useMemo } from "react";
-import { ArrowUpRight, Clock, ExternalLink, Trophy } from "lucide-react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ArrowUpRight, Clock, ExternalLink, Network, Play, Trophy } from "lucide-react";
 import { projects, type Project } from "../data/content";
 import { projectDiagrams } from "../data/diagrams";
 import { ArchDiagram } from "../components/ArchDiagram";
@@ -7,85 +8,185 @@ import { Seo } from "../components/Seo";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { ButtonLink, Chip, Container, GithubIcon, PageHeader, Reveal } from "../components/ui/primitives";
 
-const CaseStudy: React.FC<{ project: Project; index: number }> = ({ project: p, index }) => (
-  <article id={p.id} aria-labelledby={`${p.id}-title`} className="border-b border-line py-16 first:pt-4 last:border-b-0 md:py-24">
+/* Simulations load only when their tab is opened. */
+const SIMS: Partial<Record<string, React.LazyExoticComponent<React.FC>>> = {
+  devsecwatch: React.lazy(() => import("../components/sims/ScanPipelineSim").then((m) => ({ default: m.ScanPipelineSim }))),
+  trinetra: React.lazy(() => import("../components/sims/ClaimStreamSim").then((m) => ({ default: m.ClaimStreamSim }))),
+  planwizz: React.lazy(() => import("../components/sims/CspSim").then((m) => ({ default: m.CspSim }))),
+};
+
+type Tab = "architecture" | "run";
+
+const SimFallback: React.FC = () => (
+  <div className="flex h-[420px] items-center justify-center font-mono text-xs text-ink-3" role="status">
+    <span className="caret mr-2 inline-block h-3 w-1.5 bg-accent" aria-hidden="true" />
+    booting simulation…
+  </div>
+);
+
+const Console: React.FC<{ project: Project; initial: Tab }> = ({ project: p, initial }) => {
+  const Sim = SIMS[p.id];
+  const [tab, setTab] = useState<Tab>(Sim ? initial : "architecture");
+  const tabs: { id: Tab; label: string; icon: typeof Network }[] = [
+    { id: "architecture", label: "Architecture", icon: Network },
+    ...(Sim && p.sim ? [{ id: "run" as Tab, label: `Run it · ${p.sim}`, icon: Play }] : []),
+  ];
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // A link like /projects?run=trinetra#trinetra opens the simulation directly.
+  useEffect(() => {
+    if (initial === "run" && Sim) setTab("run");
+  }, [initial, Sim]);
+
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const next = (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    setTab(tabs[next].id);
+    refs.current[next]?.focus();
+  };
+
+  return (
+    <div className="panel corners mt-10 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface/70 px-3 py-2 md:px-4">
+        <div role="tablist" aria-label={`${p.title} views`} className="flex flex-wrap gap-1">
+          {tabs.map((t, i) => {
+            const selected = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                ref={(el) => {
+                  refs.current[i] = el;
+                }}
+                role="tab"
+                id={`${p.id}-tab-${t.id}`}
+                aria-selected={selected}
+                aria-controls={`${p.id}-panel`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setTab(t.id)}
+                onKeyDown={(e) => onKey(e, i)}
+                className={`relative inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-[13px] font-medium transition-colors ${
+                  selected ? "bg-surface-4 text-ink" : "text-ink-3 hover:bg-surface-3/60 hover:text-ink-2"
+                }`}
+              >
+                <t.icon size={14} aria-hidden="true" className={selected ? "text-accent" : ""} />
+                {t.label}
+                {t.id === "run" && !selected && <span className="status-dot h-1.5 w-1.5 rounded-full bg-accent text-accent" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+        <span className="hidden font-mono text-[11px] text-ink-3 sm:inline">
+          {tab === "architecture" ? `topology · ${p.id}` : "client-side simulation"}
+        </span>
+      </div>
+
+      <div id={`${p.id}-panel`} role="tabpanel" aria-labelledby={`${p.id}-tab-${tab}`}>
+        {tab === "architecture" || !Sim ? (
+          <figure className="m-0 p-4 md:p-8">
+            <ArchDiagram diagram={projectDiagrams[p.id]} label={p.altText} minWidth={p.id === "cinescope" ? 520 : 560} />
+            <figcaption className="mt-6 flex flex-col gap-4 border-t border-line pt-5 md:flex-row md:items-end md:justify-between">
+              <p className="max-w-3xl text-[15px] leading-relaxed text-ink-2">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-accent">In plain English · </span>
+                {p.diagramCaption}
+              </p>
+              {Sim && (
+                <button
+                  type="button"
+                  onClick={() => setTab("run")}
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-xl border border-accent/40 bg-accent/10 px-4 text-sm font-medium text-accent-strong transition-colors hover:bg-accent/20 md:self-auto"
+                >
+                  <Play size={14} aria-hidden="true" /> Watch it run
+                </button>
+              )}
+            </figcaption>
+          </figure>
+        ) : (
+          <Suspense fallback={<SimFallback />}>
+            <Sim />
+          </Suspense>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const CaseStudy: React.FC<{ project: Project; index: number; initial: Tab }> = ({ project: p, index, initial }) => (
+  <article id={p.id} aria-labelledby={`${p.id}-title`} className="border-b border-line py-16 first:pt-6 last:border-b-0 md:py-24">
     <Reveal>
-      <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-3">
-        <span className="text-accent">{String(index + 1).padStart(2, "0")}</span>
-        <span aria-hidden="true">/</span>
-        <span>{String(projects.length).padStart(2, "0")}</span>
-        <span aria-hidden="true" className="h-px w-8 bg-line-strong" />
-        <span className="uppercase tracking-[0.14em]">{p.kicker}</span>
+      <div className="flex items-start gap-5 md:gap-8">
+        <span
+          aria-hidden="true"
+          className="text-outline hidden select-none font-display text-[6.5rem] font-semibold leading-[0.8] tracking-[-0.04em] md:block"
+        >
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[11.5px] uppercase tracking-[0.16em] text-ink-3">
+            <span className="text-accent md:hidden">{String(index + 1).padStart(2, "0")}</span>
+            <span>{p.kicker}</span>
+          </div>
+          <div className="mt-4 flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+            <div className="max-w-2xl">
+              <h2 id={`${p.id}-title`} className="font-display text-[2.6rem] font-semibold leading-[1] tracking-[-0.015em] text-ink md:text-6xl">
+                {p.title}
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-ink-2">{p.description}</p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              {p.link && (
+                <ButtonLink to={p.link} variant="primary" icon={ExternalLink} ariaLabel={`Open the ${p.title} live demo in a new tab`}>
+                  Live demo
+                </ButtonLink>
+              )}
+              <a
+                href={p.repoLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface-3/70 px-5 text-sm font-medium text-ink transition-colors hover:border-accent/50 hover:bg-surface-4"
+              >
+                <GithubIcon size={16} />
+                Source code
+                <ArrowUpRight size={14} aria-hidden="true" className="text-ink-3" />
+              </a>
+            </div>
+          </div>
+          {(p.recognition || p.warning) && (
+            <div className="mt-6 flex flex-wrap gap-3">
+              {p.recognition && (
+                <span className="inline-flex items-center gap-2 rounded-full border border-warn/30 bg-warn/10 px-3 py-1.5 font-mono text-xs text-warn">
+                  <Trophy size={13} aria-hidden="true" /> {p.recognition}
+                </span>
+              )}
+              {p.warning && (
+                <span className="inline-flex items-start gap-2 rounded-xl border border-line-strong bg-surface-2 px-3 py-1.5 text-[13px] text-ink-3">
+                  <Clock size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-warn" /> {p.warning}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-      <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl">
-          <h2 id={`${p.id}-title`} className="font-display text-4xl font-semibold tracking-[-0.005em] text-ink md:text-6xl">
-            {p.title}
-          </h2>
-          <p className="mt-5 text-lg leading-relaxed text-ink-2">{p.description}</p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-3">
-          {p.link && (
-            <ButtonLink to={p.link} variant="primary" icon={ExternalLink} ariaLabel={`Open the ${p.title} live demo in a new tab`}>
-              Live demo
-            </ButtonLink>
-          )}
-          <a
-            href={p.repoLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface-3/70 px-5 text-sm font-medium text-ink transition-colors hover:border-accent/50 hover:bg-surface-4"
-          >
-            <GithubIcon size={16} />
-            {p.repoLabel ?? "Source code"}
-            <ArrowUpRight size={14} aria-hidden="true" className="text-ink-3" />
-          </a>
-        </div>
-      </div>
-      {(p.recognition || p.warning) && (
-        <div className="mt-6 flex flex-wrap gap-3">
-          {p.recognition && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-warn/30 bg-warn/10 px-3 py-1.5 font-mono text-xs text-warn">
-              <Trophy size={13} aria-hidden="true" /> {p.recognition}
-            </span>
-          )}
-          {p.warning && (
-            <span className="inline-flex items-start gap-2 rounded-xl border border-line-strong bg-surface-2 px-3 py-1.5 text-[13px] text-ink-3">
-              <Clock size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-warn" /> {p.warning}
-            </span>
-          )}
-        </div>
-      )}
     </Reveal>
 
     <Reveal>
-      <figure className="panel corners mt-10 p-4 md:p-8">
-        <div className="mb-4 flex items-center justify-between font-mono text-[11px] text-ink-3">
-          <span>architecture · {p.id}</span>
-          <span className="hidden sm:inline">scroll horizontally on small screens</span>
-        </div>
-        <ArchDiagram diagram={projectDiagrams[p.id]} label={p.altText} minWidth={p.id === "cinescope" ? 520 : 560} />
-        <p className="mt-5 border-t border-line pt-5 text-[15px] leading-relaxed text-ink-2">
-          <span className="font-mono text-xs uppercase tracking-wider text-accent">In plain English · </span>
-          {p.diagramCaption}
-        </p>
-      </figure>
+      <Console project={p} initial={initial} />
     </Reveal>
 
-    <div className="mt-10 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
+    <div className="mt-12 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
       <Reveal>
-        <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-ink-3">What it does</h3>
+        <h3 className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-ink-3">What it does</h3>
         <ul className="mt-5 grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
           {p.highlights.map((h) => (
             <li key={h} className="flex gap-3 text-[15px] leading-relaxed text-ink-2">
-              <span aria-hidden="true" className="mt-2.5 h-1 w-3 shrink-0 rounded-full bg-accent/70" />
+              <span aria-hidden="true" className="mt-[9px] h-[5px] w-[5px] shrink-0 rotate-45 bg-accent/80" />
               {h}
             </li>
           ))}
         </ul>
       </Reveal>
       <Reveal delay={0.06}>
-        <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-ink-3">Runtime spec</h3>
+        <h3 className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-ink-3">Runtime spec</h3>
         <dl className="mt-5 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface-2/70">
           {p.specs.map((s) => (
             <div key={s.label} className="flex items-baseline justify-between gap-4 px-4 py-3">
@@ -107,31 +208,32 @@ const CaseStudy: React.FC<{ project: Project; index: number }> = ({ project: p, 
 export const Projects: React.FC = () => {
   const ids = useMemo(() => projects.map((p) => p.id), []);
   const active = useActiveSection(ids);
+  const [params] = useSearchParams();
+  const runId = params.get("run");
 
   return (
     <>
       <Seo
-        title="Projects — Sanjai L"
-        description="Backend case studies by Sanjai L: DevSecWatch (Spring Boot microservices, RabbitMQ, Redis), TriNetra AI (Kafka fraud detection), PlanWizz (CSP scheduling), DunesDay (XGBoost + SHAP), CineScope (Spring Boot / MySQL)."
+        title="Work — Sanjai L"
+        description="Backend case studies by Sanjai L with runnable simulations: DevSecWatch (Spring Boot microservices, RabbitMQ, Redis), TriNetra AI (Kafka fraud detection), PlanWizz (CSP scheduling), DunesDay (XGBoost + SHAP), CineScope (Spring Boot / MySQL)."
         path="/projects"
       />
       <PageHeader
         path="/projects"
-        service="catalog-service"
         title={
           <>
-            Five services, <span className="text-ink-3">each with its own architecture.</span>
+            Five systems. <span className="text-ink-3">Three you can run right here.</span>
           </>
         }
-        lede="Ordered by complexity — from distributed microservices with brokers and caches down to a single-node relational foundation. Every diagram below is how the system actually talks to itself."
+        lede="Ordered by complexity, from distributed microservices down to a single-node relational service. Each one shows its real architecture. DevSecWatch, TriNetra and PlanWizz also have a Run it tab where you can watch the flow happen step by step."
       />
 
-      <Container className="grid gap-10 pt-12 lg:grid-cols-[200px_1fr] lg:gap-16">
+      <Container className="grid gap-10 pt-10 lg:grid-cols-[190px_1fr] lg:gap-14">
         <aside className="hidden lg:block" aria-label="Project index">
           <nav className="sticky top-28">
             <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-3">Service registry</p>
             <ul className="space-y-1 border-l border-line">
-              {projects.map((p) => {
+              {projects.map((p, i) => {
                 const isActive = active === p.id;
                 return (
                   <li key={p.id}>
@@ -142,8 +244,9 @@ export const Projects: React.FC = () => {
                         isActive ? "border-accent text-ink" : "border-transparent text-ink-3 hover:text-ink-2"
                       }`}
                     >
-                      <span className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-ok" : "bg-surface-4"}`} aria-hidden="true" />
+                      <span className="font-mono text-[10.5px] text-ink-3">{String(i + 1).padStart(2, "0")}</span>
                       {p.title}
+                      {p.sim && <Play size={10} aria-hidden="true" className="ml-auto mr-2 text-accent/70" />}
                     </a>
                   </li>
                 );
@@ -153,8 +256,7 @@ export const Projects: React.FC = () => {
         </aside>
 
         <div className="min-w-0">
-          {/* Mobile jump list */}
-          <nav aria-label="Jump to project" className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 pb-2 lg:hidden">
+          <nav aria-label="Jump to project" className="-mx-5 mb-2 flex gap-2 overflow-x-auto px-5 pb-2 lg:hidden">
             {projects.map((p) => (
               <a
                 key={p.id}
@@ -166,7 +268,7 @@ export const Projects: React.FC = () => {
             ))}
           </nav>
           {projects.map((p, i) => (
-            <CaseStudy key={p.id} project={p} index={i} />
+            <CaseStudy key={p.id} project={p} index={i} initial={runId === p.id ? "run" : "architecture"} />
           ))}
         </div>
       </Container>

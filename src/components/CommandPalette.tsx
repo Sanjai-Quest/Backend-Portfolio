@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Copy, FileDown, FolderGit2, Search, CornerDownLeft } from "lucide-react";
 import { profile, projects, routes } from "../data/content";
 import { GithubIcon, LinkedinIcon, MethodBadge } from "./ui/primitives";
@@ -41,6 +40,16 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
         icon: <FolderGit2 size={15} aria-hidden="true" />,
         run: () => navigate(`/projects#${p.id}`),
       })),
+      ...projects
+        .filter((p) => p.sim)
+        .map((p) => ({
+          id: `sim-${p.id}`,
+          group: "Simulations",
+          label: `Run ${p.title} · ${p.sim}`,
+          hint: `/projects?run=${p.id}`,
+          method: "SIM",
+          run: () => navigate(`/projects?run=${p.id}#${p.id}`),
+        })),
       {
         id: "resume",
         group: "Actions",
@@ -125,25 +134,16 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
   let lastGroup = "";
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[70] flex items-start justify-center bg-bg/70 px-4 pt-[12vh] backdrop-blur-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
+    open && (
+        <div
+          className="fixed inset-0 z-[70] flex items-start justify-center bg-bg/80 px-4 pt-[12vh]"
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
-          <motion.div
+          <div
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            className="panel w-full max-w-xl overflow-hidden"
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="panel pop-in w-full max-w-xl overflow-hidden"
             onKeyDown={onKeyDown}
           >
             <div className="flex items-center gap-3 border-b border-line px-4">
@@ -203,9 +203,8 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
                 );
               })}
             </ul>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </div>
+        </div>
+      )
   );
 };
