@@ -1,12 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Award, FileDown, GraduationCap, Mail, Play, Trophy } from "lucide-react";
-import { capabilities, education, experience, metrics, milestones, profile, projects } from "../data/content";
+import { capabilities, education, experience, heroPhotos, metrics, milestones, profile, projects } from "../data/content";
 import { projectDiagrams } from "../data/diagrams";
 import { ArchDiagram } from "../components/ArchDiagram";
 import { HeroTerminal } from "../components/HeroTerminal";
 import { CountUp } from "../components/CountUp";
-import { SignalField } from "../components/SignalField";
+import { CompanionCard } from "../components/CompanionCard";
+import { ActivityPanel } from "../components/activity/ActivityPanel";
+import { Globe } from "../components/Globe";
 import { TraceWaterfall } from "../components/TraceWaterfall";
 import { Seo } from "../components/Seo";
 import { ButtonLink, Chip, Container, GithubIcon, LinkedinIcon, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
@@ -18,20 +20,41 @@ const award = milestones.find((m) => m.award)!;
 /* -------------------------------------------------------------------------- */
 
 const PhotoStack: React.FC = () => (
-  <div className="group/photos relative mx-auto aspect-[1/1.02] w-full max-w-[500px] lg:mr-0">
-    {/* Award photo — behind, tilted */}
-    <figure className="absolute right-0 top-[12%] z-0 m-0 w-[52%] rotate-[3.5deg] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover/photos:rotate-[1.5deg] group-hover/photos:translate-x-1">
-      <div className="corners overflow-hidden rounded-2xl border border-line-strong bg-surface-2 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)]">
+  <div className="group/photos relative mx-auto aspect-[1/0.98] w-full max-w-[520px] lg:mr-0">
+    {/* Team photo: HackHustle 2.0, behind */}
+    <figure className="absolute right-0 top-0 z-0 m-0 w-[84%] rotate-[2.2deg] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover/photos:translate-x-1 group-hover/photos:rotate-[1deg]">
+      <div className="corners relative overflow-hidden rounded-2xl border border-line-strong bg-surface-2 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.95)]">
         <img
-          src={award.image!.src}
-          alt={award.image!.alt}
-          width={720}
-          height={1280}
+          src={heroPhotos.team.src}
+          alt={heroPhotos.team.alt}
+          width={heroPhotos.team.width}
+          height={heroPhotos.team.height}
+          fetchPriority="high"
+          className="aspect-[4/3] w-full object-cover"
+        />
+      </div>
+      <figcaption className="absolute -bottom-4 right-5 flex -rotate-[2.2deg] items-center gap-2 rounded-xl border border-line-strong bg-surface-2 px-3 py-2 shadow-lg">
+        <Trophy size={14} className="shrink-0 text-warn" aria-hidden="true" />
+        <span className="leading-tight">
+          <span className="block text-[12.5px] font-medium text-ink">Runners-up</span>
+          <span className="block font-mono text-[10.5px] text-ink-3">HackHustle 2.0</span>
+        </span>
+      </figcaption>
+    </figure>
+
+    {/* Award photo: Drestein Best Event, front */}
+    <figure className="absolute bottom-0 left-0 z-10 m-0 w-[42%] -rotate-[3.5deg] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover/photos:-translate-x-1 group-hover/photos:-rotate-[1.5deg]">
+      <div className="corners overflow-hidden rounded-2xl border border-line-strong bg-surface-2 shadow-[0_40px_80px_-24px_rgb(0_0_0/0.95)] ring-4 ring-bg">
+        <img
+          src={heroPhotos.award.src}
+          alt={heroPhotos.award.alt}
+          width={heroPhotos.award.width}
+          height={heroPhotos.award.height}
           decoding="async"
           className="aspect-[3/4] w-full object-cover object-[50%_42%]"
         />
       </div>
-      <figcaption className="absolute -bottom-5 left-4 right-[-4%] flex -rotate-[3.5deg] items-center gap-2 rounded-xl border border-warn/30 bg-surface-2 px-3 py-2 shadow-lg">
+      <figcaption className="absolute -bottom-5 left-3 right-[-18%] flex rotate-[3.5deg] items-center gap-2 rounded-xl border border-warn/30 bg-surface-2 px-3 py-2 shadow-lg">
         <Award size={15} className="shrink-0 text-warn" aria-hidden="true" />
         <span className="min-w-0 leading-tight">
           <span className="block truncate text-[12.5px] font-medium text-ink">Best Event</span>
@@ -39,34 +62,18 @@ const PhotoStack: React.FC = () => (
         </span>
       </figcaption>
     </figure>
-
-    {/* Headshot — front */}
-    <figure className="absolute left-0 top-0 z-10 m-0 w-[60%] -rotate-[1.5deg] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover/photos:rotate-0">
-      <div className="corners relative overflow-hidden rounded-2xl border border-line-strong bg-surface-2 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.95)]">
-        <img
-          src={profile.photo}
-          alt={`Portrait of ${profile.name}`}
-          width={720}
-          height={1080}
-          fetchPriority="high"
-          className="aspect-[4/5] w-full object-cover object-top"
-        />
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-bg/85 to-transparent px-3.5 pb-8 pt-3 font-mono text-[10.5px]">
-          <span className="text-ink-2">identity-service</span>
-          <span className="inline-flex items-center gap-1.5 text-ok">
-            <span className="status-dot h-1.5 w-1.5 rounded-full bg-ok" aria-hidden="true" /> healthy
-          </span>
-        </div>
-      </div>
-    </figure>
-
   </div>
 );
 
 const Hero: React.FC = () => (
   <section aria-labelledby="hero-title" className="relative overflow-hidden">
     <div className="blueprint blueprint-fade pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
-    <SignalField className="opacity-60 [mask-image:linear-gradient(to_right,transparent_5%,black_55%)] max-lg:opacity-35" />
+    <div
+      className="pointer-events-none absolute -right-[30%] top-[2%] aspect-square w-[150%] opacity-40 sm:-right-[18%] sm:w-[110%] lg:-right-[14%] lg:top-[-6%] lg:w-[68%] lg:opacity-100"
+      aria-hidden="true"
+    >
+      <Globe />
+    </div>
     <Container className="relative grid grid-cols-1 items-center gap-16 pb-16 pt-12 md:pb-24 md:pt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:pb-32 lg:pt-24">
       <div>
         <div className="animate-fade-up mb-9 flex flex-wrap items-center gap-3">
@@ -368,6 +375,9 @@ const Experience: React.FC = () => (
           </Reveal>
         </div>
       </div>
+      <Reveal className="mt-5">
+        <CompanionCard compact />
+      </Reveal>
     </Container>
   </section>
 );
@@ -413,10 +423,31 @@ const Capabilities: React.FC = () => (
   </section>
 );
 
+const Practice: React.FC = () => (
+  <section id="practice" aria-labelledby="practice-title" className="pb-24 md:pb-36">
+    <Container>
+      <SectionHeading
+        id="practice-title"
+        index="04"
+        eyebrow="Daily practice"
+        title={
+          <>
+            Something ships every day. <span className="text-ink-3">Here are the receipts.</span>
+          </>
+        }
+        lede="Pulled live from GitHub and LeetCode. Nothing on this card is typed by hand."
+      />
+      <Reveal>
+        <ActivityPanel />
+      </Reveal>
+    </Container>
+  </section>
+);
+
 const Explore: React.FC = () => (
   <section aria-labelledby="trace-title" className="pb-24 md:pb-36">
     <Container>
-      <SectionHeading id="trace-title" index="04" eyebrow="Site map" title="This site is one traced request." lede="Every page is a downstream span. Follow any of them." />
+      <SectionHeading id="trace-title" index="05" eyebrow="Site map" title="This site is one traced request." lede="Every page is a downstream span. Follow any of them." />
       <Reveal>
         <TraceWaterfall />
       </Reveal>
@@ -469,6 +500,7 @@ export const Home: React.FC = () => (
     <Work />
     <Experience />
     <Capabilities />
+    <Practice />
     <Explore />
     <ContactCta />
   </>

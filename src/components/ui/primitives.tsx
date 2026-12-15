@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { observeReveal } from "../../hooks/motion";
 import type { LucideIcon } from "lucide-react";
+import { SignalField } from "../SignalField";
 
 /* -------------------------------------------------------------------------- */
 /* Brand icons (lucide ships no brand marks)                                   */
@@ -236,6 +237,7 @@ export const PageHeader: React.FC<{
 }> = ({ method = "GET", path, title, lede, children, aside }) => (
   <header className="relative overflow-hidden border-b border-line">
     <div className="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true" />
+    <SignalField className="opacity-45 [mask-image:linear-gradient(to_right,transparent_15%,black_75%)] max-lg:opacity-20" />
     <Container className={`relative grid gap-12 pb-16 pt-14 md:pb-24 md:pt-24 ${aside ? "lg:grid-cols-[1.35fr_1fr] lg:items-end" : ""}`}>
       <div className="animate-fade-up">
         <p className="mb-7 flex items-center gap-3 font-mono text-[12px] text-ink-3">

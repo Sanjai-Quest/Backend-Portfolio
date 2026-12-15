@@ -15,7 +15,9 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/sanjai-l",
   linkedinHandle: "linkedin.com/in/sanjai-l",
   resume: "/resume.pdf",
-  photo: "/img/profile.webp",
+  leetcode: "https://leetcode.com/u/Sanjai_Quest/",
+  leetcodeHandle: "leetcode.com/u/Sanjai_Quest",
+  location: "Chennai, India",
   summary:
     "Java backend developer passionate about building production-inspired backend systems — designing software that is simple for users but thoughtfully engineered behind the scenes.",
   bio: [
@@ -35,17 +37,62 @@ export const education = {
   cgpa: "8.16",
 };
 
+/** Live practice feeds shown on the home page (served by /api/activity). */
+export const activity = {
+  github: "Sanjai-Quest",
+  leetcode: "Sanjai_Quest",
+};
+
+/** Real photos used in the hero. */
+export const heroPhotos = {
+  team: {
+    src: "/img/trinetra-hero.webp",
+    width: 840,
+    height: 630,
+    alt: "Sanjai, third from left, with the TriNetra AI team holding their HackHustle 2.0 runners-up certificates",
+  },
+  award: {
+    src: "/img/drestein-award.webp",
+    width: 720,
+    height: 1280,
+    alt: "Sanjai holding the Best Event trophy for Drestein prompt.sprint.launch",
+  },
+};
+
 export const experience = {
   company: "Retech Solutions Pvt. Ltd.",
   role: "Software Engineering Intern",
   period: "Dec 2024 – Jan 2025",
   location: "Remote, India",
-  tech: ["Java", "Spring Boot", "Redis", "JUnit 5", "REST APIs"],
+  tech: ["Java", "Spring Boot", "Redis", "scikit-learn", "JUnit 5", "REST APIs"],
   bullets: [
     "Delivered a Java REST API feature independently on a live production SaaS platform, collaborating cross-functionally with senior engineers across the full Agile lifecycle to ensure on-time delivery.",
-    "Optimized API response time by 38% by architecting and implementing a Redis caching layer, owned end-to-end from design through deployment.",
+    "Optimized API response time by 38% (800 ms → 500 ms) by architecting and implementing a Redis caching layer, owned end-to-end from design through deployment.",
+    "Trained and tuned a TF-IDF + Linear SVM intent classifier (scikit-learn) on labeled customer-support queries across order-status, refund, cancellation and payment intents, and integrated it into the production chatbot backend for real-time intent routing.",
     "Sustained unit test coverage above 85% using JUnit 5 and diagnosed/resolved 3 production defects, applying peer code review feedback to harden bug-free release quality.",
   ],
+};
+
+/** Public companion repository for the internship work. */
+export const companion = {
+  title: "ChatBotV2",
+  kicker: "Redis-cached customer-support chatbot",
+  repo: "https://github.com/Sanjai-Quest/ChatBotV2",
+  summary:
+    "The internship's core idea rebuilt in the open: a TF-IDF classifier routes each support query to one of 27 intents, and repeated questions are answered from Redis instead of calling the LLM again.",
+  stack: ["FastAPI", "Redis", "scikit-learn", "Groq LLM", "pytest", "Docker"],
+  stats: [
+    { value: "10 ms", label: "Cache-hit p50", note: "vs ~520 ms when the LLM is called" },
+    { value: "68 / 100", label: "LLM calls avoided", note: "per run, simulated Zipf traffic" },
+    { value: "0.999", label: "Intent test accuracy", note: "27 intents · Bitext (synthetic) dataset" },
+  ],
+  highlights: [
+    "Exact-match cache keys (sha256 of the normalized query) with TTL expiry",
+    "Non-cacheable intents and low-confidence queries bypass the cache",
+    "Per-visitor rate limiting that resists spoofed X-Forwarded-For headers",
+    "Benchmark harness comparing cache on vs off against live Redis + LLM",
+  ],
+  note: "Internship code is private · this one is public",
 };
 
 export interface Metric {
