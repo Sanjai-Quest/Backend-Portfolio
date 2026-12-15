@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Command, FileDown, Menu, X } from "lucide-react";
+import { Code2, Command, FileDown, Menu, X } from "lucide-react";
 import { profile, routes } from "../data/content";
 import { CommandPalette } from "../components/CommandPalette";
 import { Container, GithubIcon, LinkedinIcon, MethodBadge, Monogram } from "../components/ui/primitives";
@@ -71,7 +71,15 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   const current = routes.find((r) => r.path === location.pathname);
 
   return (
-    <div className="min-h-screen">
+    <div className="relative isolate min-h-screen">
+      <div className="site-backdrop" aria-hidden="true">
+        <div className="aurora aurora-1" />
+        <div className="aurora aurora-2" />
+        <div className="aurora aurora-3" />
+        <div className="dot-grid" />
+        <div className="vignette" />
+        <div className="grain-tile" />
+      </div>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-surface-3 focus:px-4 focus:py-2 focus:text-sm focus:text-ink"
@@ -254,6 +262,11 @@ const Footer: React.FC = () => (
           <li>
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-2 text-ink-2 hover:text-accent">
               <LinkedinIcon size={14} /> LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href={profile.leetcode} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-2 text-ink-2 hover:text-accent">
+              <Code2 size={14} aria-hidden="true" /> LeetCode
             </a>
           </li>
           <li>

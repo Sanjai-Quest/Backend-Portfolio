@@ -1,13 +1,20 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Award, Expand, GraduationCap, Info, Play, Quote } from "lucide-react";
+import { ArrowRight, Award, Code2, Expand, GraduationCap, Info, Plane, Play, Quote } from "lucide-react";
 import { education, engineeringFocus, experience, glossary, milestones, profile, toolbox } from "../data/content";
 import { Seo } from "../components/Seo";
 import { Lightbox } from "../components/Lightbox";
-import { ButtonLink, Chip, Container, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
+import { CompanionCard } from "../components/CompanionCard";
+import { FlightPath } from "../components/FlightPath";
+import { SignalField } from "../components/SignalField";
+import { ButtonLink, Chip, Container, GithubIcon, LinkedinIcon, Monogram, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
+
+/** The plane parks at the last milestone reached, the one before the open "current" item. */
+const stopIndex = Math.max(0, milestones.findIndex((m) => m.current) - 1);
 
 export const About: React.FC = () => {
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
+  const timelineRef = useRef<HTMLOListElement>(null);
   const close = useCallback(() => setLightbox(null), []);
 
   return (
@@ -21,6 +28,7 @@ export const About: React.FC = () => {
       {/* Identity header */}
       <header className="relative overflow-hidden border-b border-line">
         <div className="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true" />
+        <SignalField className="opacity-50 [mask-image:linear-gradient(to_right,transparent_10%,black_70%)] max-lg:opacity-25" />
         <Container className="relative grid items-center gap-12 pb-16 pt-16 md:pt-24 lg:grid-cols-[1.4fr_1fr] lg:pb-24">
           <div className="animate-fade-up">
             <p className="mb-7 flex items-center gap-3 font-mono text-[12px] text-ink-3">
@@ -43,14 +51,26 @@ export const About: React.FC = () => {
           </div>
 
           <div className="animate-fade-up [animation-delay:120ms]">
-            <div className="panel corners mx-auto max-w-sm overflow-hidden">
-              <img src={profile.photo} alt={`Portrait of ${profile.name}`} width={720} height={1080} className="aspect-[4/4.2] w-full object-cover object-top" />
-              <dl className="divide-y divide-line font-mono text-[12.5px]">
+            <div className="panel corners mx-auto w-full max-w-sm overflow-hidden">
+              <div className="flex items-center justify-between border-b border-line px-4 py-3 font-mono text-[11px] text-ink-3">
+                <span>whoami.json</span>
+                <span className="inline-flex items-center gap-1.5 text-ok">
+                  <span className="status-dot h-1.5 w-1.5 rounded-full bg-ok" aria-hidden="true" /> online
+                </span>
+              </div>
+              <div className="flex items-center gap-4 px-4 py-5">
+                <Monogram size={56} className="shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-display text-2xl font-semibold leading-tight text-ink">{profile.name}</p>
+                  <p className="font-mono text-[12px] text-accent">{profile.role}</p>
+                </div>
+              </div>
+              <dl className="divide-y divide-line border-t border-line font-mono text-[12.5px]">
                 {[
-                  ["owner", profile.name],
-                  ["role", profile.role],
                   ["college", education.college],
                   ["status", `${education.year} · CGPA ${education.cgpa}`],
+                  ["based", profile.location],
+                  ["practice", "LeetCode + GitHub, daily"],
                 ].map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 px-4 py-2.5">
                     <dt className="text-ink-3">{k}</dt>
@@ -58,6 +78,23 @@ export const About: React.FC = () => {
                   </div>
                 ))}
               </dl>
+              <div className="grid grid-cols-3 divide-x divide-line border-t border-line">
+                {[
+                  { href: profile.github, label: "GitHub", icon: <GithubIcon size={16} /> },
+                  { href: profile.leetcode, label: "LeetCode", icon: <Code2 size={16} aria-hidden="true" /> },
+                  { href: profile.linkedin, label: "LinkedIn", icon: <LinkedinIcon size={16} /> },
+                ].map((l) => (
+                  <a
+                    key={l.label}
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-12 items-center justify-center gap-2 text-[13px] text-ink-2 transition-colors hover:bg-surface-3 hover:text-accent"
+                  >
+                    {l.icon} {l.label}
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </Container>
@@ -100,6 +137,9 @@ export const About: React.FC = () => {
               </div>
             </article>
           </Reveal>
+          <Reveal className="mt-5">
+            <CompanionCard />
+          </Reveal>
         </Container>
       </section>
 
@@ -107,18 +147,25 @@ export const About: React.FC = () => {
       <section id="timeline" aria-labelledby="tl-h" className="pb-24 md:pb-28">
         <Container>
           <SectionHeading id="tl-h" index="02" eyebrow="Milestones" title="In order. Each one shipped something." />
-          <ol className="relative">
-            <span aria-hidden="true" className="absolute bottom-4 left-[7px] top-2 w-px bg-gradient-to-b from-line-strong via-line-strong to-transparent md:left-[167px]" />
+          <ol ref={timelineRef} className="relative">
+            <FlightPath listRef={timelineRef} stopIndex={stopIndex} stopLabel={milestones[stopIndex].date} nextLabel="full-time role" />
             {milestones.map((m) => (
               <li key={m.title} className="relative grid gap-3 pb-14 pl-9 last:pb-0 md:grid-cols-[140px_1fr] md:gap-12 md:pl-0">
                 <div className="font-mono text-sm text-ink-3 md:pt-1 md:text-right">{m.date}</div>
                 <span
                   aria-hidden="true"
-                  className={`absolute left-0 top-1.5 grid h-[15px] w-[15px] place-items-center rounded-full border md:left-[160px] ${
-                    m.current ? "border-accent bg-accent/20 text-accent" : "border-line-strong bg-bg"
+                  data-marker=""
+                  className={`group/mark absolute left-0 top-1.5 z-10 grid h-[15px] w-[15px] place-items-center rounded-full border transition-colors duration-500 md:left-[160px] ${
+                    m.current
+                      ? "border-dashed border-accent/70 bg-bg text-accent"
+                      : "border-line-strong bg-bg data-[passed=true]:border-accent data-[passed=true]:bg-accent/15"
                   }`}
                 >
-                  <span className={`h-[5px] w-[5px] rounded-full ${m.current ? "status-dot bg-accent" : "bg-ink-3"}`} />
+                  <span
+                    className={`h-[5px] w-[5px] rounded-full transition-colors duration-500 ${
+                      m.current ? "status-dot bg-accent" : "bg-ink-3 group-data-[passed=true]/mark:bg-accent"
+                    }`}
+                  />
                 </span>
                 <Reveal>
                   <div className="md:pl-6">
@@ -133,6 +180,12 @@ export const About: React.FC = () => {
                     </h3>
                     <p className="mt-1 font-mono text-[13px] text-accent">{m.subtitle}</p>
                     <p className="mt-4 max-w-3xl text-[15.5px] leading-relaxed text-ink-2">{m.description}</p>
+                    {m.current && (
+                      <p className="mt-5 inline-flex items-center gap-2.5 rounded-full border border-dashed border-accent/40 bg-accent/[0.06] px-3.5 py-2 font-mono text-[12px] text-accent">
+                        <Plane size={13} className="rotate-90" aria-hidden="true" />
+                        Holding at {milestones[stopIndex].date} · awaiting clearance for this leg
+                      </p>
+                    )}
 
                     {(m.image || m.award) && (
                       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-stretch">

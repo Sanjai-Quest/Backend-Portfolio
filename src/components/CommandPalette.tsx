@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Copy, FileDown, FolderGit2, Search, CornerDownLeft } from "lucide-react";
-import { profile, projects, routes } from "../data/content";
+import { ArrowRight, Code2, Copy, FileDown, FolderGit2, Search, CornerDownLeft } from "lucide-react";
+import { companion, profile, projects, routes } from "../data/content";
 import { GithubIcon, LinkedinIcon, MethodBadge } from "./ui/primitives";
 
 interface Command {
@@ -85,6 +85,22 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
         hint: profile.linkedinHandle,
         icon: <LinkedinIcon size={15} />,
         run: () => window.open(profile.linkedin, "_blank", "noopener,noreferrer"),
+      },
+      {
+        id: "leetcode",
+        group: "Actions",
+        label: "Open LeetCode",
+        hint: profile.leetcodeHandle,
+        icon: <Code2 size={15} aria-hidden="true" />,
+        run: () => window.open(profile.leetcode, "_blank", "noopener,noreferrer"),
+      },
+      {
+        id: "chatbotv2",
+        group: "Actions",
+        label: "Open ChatBotV2 repo",
+        hint: "Redis-cached support chatbot · internship companion",
+        icon: <FolderGit2 size={15} aria-hidden="true" />,
+        run: () => window.open(companion.repo, "_blank", "noopener,noreferrer"),
       },
     ],
     [navigate, copied],
