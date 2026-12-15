@@ -1,5 +1,5 @@
-import React, { useId, useMemo } from "react";
-import { useReducedMotion } from "framer-motion";
+import React, { useId, useMemo, useRef } from "react";
+import { usePauseOffscreen, useReducedMotion } from "../hooks/motion";
 import type { Diagram, DiagramNode, EdgeKind, NodeTone } from "../data/diagrams";
 
 const TONE: Record<NodeTone, { stroke: string; label: string; dashed?: boolean }> = {
@@ -64,12 +64,14 @@ export const ArchDiagram: React.FC<ArchDiagramProps> = ({
   showLegend = true,
 }) => {
   const reduce = useReducedMotion();
+  const wrap = useRef<HTMLDivElement>(null);
+  usePauseOffscreen(wrap);
   const uid = useId().replace(/:/g, "");
   const edges = useMemo(() => diagram.edges.map((e) => ({ ...e, len: pathLength(e.d) })), [diagram]);
 
   return (
     <figure className="m-0">
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+      <div ref={wrap} className="-mx-1 overflow-x-auto px-1 pb-1">
         <svg
           viewBox={`0 0 ${diagram.width} ${diagram.height}`}
           role="img"
@@ -92,13 +94,6 @@ export const ArchDiagram: React.FC<ArchDiagramProps> = ({
                 <path d="M 0 0 L 10 5 L 0 10 z" fill={EDGE[k].color} />
               </marker>
             ))}
-            <filter id={`${uid}-glow`} x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="2.2" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
           </defs>
 
           {/* Edges */}
@@ -126,7 +121,9 @@ export const ArchDiagram: React.FC<ArchDiagramProps> = ({
               if (e.packet === false || e.kind === "bus") return null;
               const dur = Math.max(1.2, e.len / 55);
               return (
-                <circle key={`p${i}`} r={2.6} fill={EDGE[e.kind].color} filter={`url(#${uid}-glow)`} opacity={0}>
+                <g key={`p${i}`} opacity={0}>
+                  <circle r={5.5} fill={EDGE[e.kind].color} opacity={0.18} />
+                  <circle r={2.4} fill={EDGE[e.kind].color} />
                   <animateMotion dur={`${dur}s`} repeatCount="indefinite" begin={`${(i * 0.37) % 2}s`} path={e.d} />
                   <animate
                     attributeName="opacity"
@@ -136,7 +133,7 @@ export const ArchDiagram: React.FC<ArchDiagramProps> = ({
                     repeatCount="indefinite"
                     begin={`${(i * 0.37) % 2}s`}
                   />
-                </circle>
+                </g>
               );
             })}
 

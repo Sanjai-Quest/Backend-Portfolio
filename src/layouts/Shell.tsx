@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Command, FileDown, Menu, X } from "lucide-react";
 import { profile, routes } from "../data/content";
 import { CommandPalette } from "../components/CommandPalette";
-import { Container, GithubIcon, LinkedinIcon, MethodBadge } from "../components/ui/primitives";
+import { Container, GithubIcon, LinkedinIcon, MethodBadge, Monogram } from "../components/ui/primitives";
+import { useSpotlight } from "../hooks/motion";
 
 /** Scroll to top on route change, or to the hash target if present. */
 function useScrollManagement() {
@@ -27,24 +27,22 @@ function useScrollManagement() {
 
 const Logo: React.FC = () => (
   <Link to="/" className="group flex items-center gap-3 rounded-lg" aria-label={`${profile.name} — home`}>
-    <span className="corners grid h-9 w-9 place-items-center rounded-lg bg-surface-3 font-mono text-sm font-bold text-accent ring-1 ring-line-strong transition-colors group-hover:bg-surface-4">
-      {profile.initials}
-    </span>
+    <Monogram size={36} className="transition-transform duration-300 group-hover:-rotate-6" />
     <span className="leading-tight">
       <span className="block font-display text-[15px] font-semibold tracking-[-0.005em] text-ink">{profile.name}</span>
-      <span className="block font-mono text-[10.5px] text-ink-3">backend.runtime · v2</span>
+      <span className="block font-mono text-[10.5px] text-ink-3">backend.runtime · v3</span>
     </span>
   </Link>
 );
 
 export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
-  const reduce = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useScrollManagement();
+  useSpotlight();
 
   useEffect(() => setMenuOpen(false), [location.pathname, location.hash]);
 
@@ -73,7 +71,7 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   const current = routes.find((r) => r.path === location.pathname);
 
   return (
-    <div className="atmosphere grain min-h-screen">
+    <div className="min-h-screen">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-surface-3 focus:px-4 focus:py-2 focus:text-sm focus:text-ink"
@@ -82,20 +80,11 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
       </a>
 
       {/* Request-in-flight bar on every navigation */}
-      {!reduce && (
-        <motion.div
-          key={location.pathname}
-          aria-hidden="true"
-          className="fixed left-0 top-0 z-[65] h-[2px] bg-accent shadow-[0_0_12px_var(--color-accent)]"
-          initial={{ width: "0%", opacity: 1 }}
-          animate={{ width: "100%", opacity: [1, 1, 0] }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        />
-      )}
+      <div key={location.pathname} aria-hidden="true" className="route-progress fixed inset-x-0 top-0 z-[65] h-[2px] bg-accent" />
 
       <header
         className={`sticky top-0 z-50 transition-colors duration-300 ${
-          scrolled || menuOpen ? "border-b border-line bg-bg/80 backdrop-blur-xl" : "border-b border-transparent"
+          scrolled || menuOpen ? "border-b border-line bg-bg/85 backdrop-blur-md" : "border-b border-transparent"
         }`}
       >
         <Container className="flex h-[68px] items-center justify-between gap-4">
@@ -126,14 +115,8 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                     <span className={`text-[10.5px] font-semibold ${r.method === "POST" ? "text-mutation" : "text-ok"} ${isActive ? "" : "opacity-70"}`}>
                       {r.method}
                     </span>
-                    <span>{r.path === "/" ? "/" : r.path}</span>
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-underline"
-                        className="absolute inset-x-3 -bottom-[13px] h-[2px] rounded-full bg-accent"
-                        transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                      />
-                    )}
+                    <span>{r.label.toLowerCase()}</span>
+                    {isActive && <span className="absolute inset-x-3 -bottom-[13px] h-[2px] rounded-full bg-accent" />}
                   </>
                 )}
               </NavLink>
@@ -172,16 +155,11 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
           </div>
         </Container>
 
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.nav
+        {menuOpen && (
+            <nav
               id="mobile-menu"
               aria-label="Mobile"
-              className="h-[calc(100dvh-68px)] overflow-y-auto border-t border-line bg-bg lg:hidden"
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              className="pop-in h-[calc(100dvh-68px)] overflow-y-auto border-t border-line bg-bg lg:hidden"
             >
               <Container className="py-6">
                 <ul className="space-y-1">
@@ -224,9 +202,8 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                   </button>
                 </div>
               </Container>
-            </motion.nav>
+            </nav>
           )}
-        </AnimatePresence>
       </header>
 
       <main id="main" tabIndex={-1} className="outline-none">
@@ -240,13 +217,13 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 };
 
 const Footer: React.FC = () => (
-  <footer className="relative mt-24 border-t border-line bg-surface/60">
+  <footer className="relative mt-28 overflow-hidden border-t border-line bg-surface/60">
     <Container className="grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
       <div>
         <Logo />
         <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-3">
-          This frontend is the only real runtime here: React, TypeScript, Vite and Tailwind. Caches, brokers and queues on this site are
-          client-side simulations — the real ones live in the linked repositories.
+          This frontend is the only real runtime here: React, TypeScript, Vite and Tailwind. The pipelines in the Run it tabs are
+          client-side simulations, except the PlanWizz solver, which really runs. The real services live in the linked repositories.
         </p>
       </div>
       <div>
@@ -287,6 +264,13 @@ const Footer: React.FC = () => (
         </ul>
       </div>
     </Container>
+    <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden">
+      <Container>
+        <div className="text-outline -mb-[0.18em] whitespace-nowrap font-display text-[19vw] font-semibold leading-none tracking-[-0.04em] lg:text-[15rem]">
+          {profile.name}
+        </div>
+      </Container>
+    </div>
     <div className="border-t border-line">
       <Container className="flex flex-col gap-2 py-5 font-mono text-[11px] text-ink-3 sm:flex-row sm:items-center sm:justify-between">
         <span className="inline-flex items-center gap-2">

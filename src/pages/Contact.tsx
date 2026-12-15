@@ -1,9 +1,9 @@
 import React, { useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { AlertCircle, CheckCircle2, Copy, Loader2, Mail, Send } from "lucide-react";
 import { profile } from "../data/content";
 import { sendContactEmail } from "../services/email";
 import { Seo } from "../components/Seo";
+import { useReducedMotion } from "../hooks/motion";
 import { Button, Container, GithubIcon, LinkedinIcon, PageHeader, Reveal } from "../components/ui/primitives";
 
 type Phase =
@@ -182,7 +182,6 @@ export const Contact: React.FC = () => {
       <PageHeader
         method="POST"
         path="/contact"
-        service="messaging-service"
         title={
           <>
             Let's open a connection.
@@ -345,12 +344,9 @@ export const Contact: React.FC = () => {
               </div>
               <div className="absolute left-[92px] right-[132px] top-1/2 h-px bg-line-strong" aria-hidden="true">
                 {inflight && !reduce && (
-                  <motion.span
-                    className="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-mutation shadow-[0_0_12px_var(--color-mutation)]"
-                    initial={{ left: "0%" }}
-                    animate={{ left: ["0%", "100%"] }}
-                    transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
-                  />
+                  <span className="track-run absolute inset-0">
+                    <span className="absolute left-0 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-mutation" />
+                  </span>
                 )}
                 {state.phase === "success" && <span className="absolute inset-0 bg-ok" />}
                 {state.phase === "error" && <span className="absolute inset-0 bg-err" />}
