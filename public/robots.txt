@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sanjai.dev/sitemap.xml
+Sitemap: https://sanjai-portfolio-two.vercel.app/sitemap.xml

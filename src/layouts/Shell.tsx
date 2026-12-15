@@ -1,125 +1,300 @@
-import React, { useMemo } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { 
-  Send, 
-  Network, 
-  Database, 
-  Cpu, 
-  Layers, 
-  AlertCircle
-} from "lucide-react";
-import { Footer } from "../components/Footer";
-import { EndpointChip } from "../components/EndpointChip";
+import React, { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Command, FileDown, Menu, X } from "lucide-react";
+import { profile, routes } from "../data/content";
+import { CommandPalette } from "../components/CommandPalette";
+import { Container, GithubIcon, LinkedinIcon, MethodBadge } from "../components/ui/primitives";
 
-// Define our endpoints mapping for nav and layout
-const ROUTES_MAP = [
-  { path: "/", method: "GET", name: "Gateway", icon: Network, service: "gateway-service", host: "edge-proxy-01" },
-  { path: "/about", method: "GET", name: "Identity", icon: Cpu, service: "identity-service", host: "cluster-node-04" },
-  { path: "/projects", method: "GET", name: "Catalog", icon: Database, service: "catalog-service", host: "cluster-node-04" },
-  { path: "/architecture", method: "GET", name: "Topology", icon: Layers, service: "topology-visualization-service", host: "cluster-node-04" },
-  { path: "/contact", method: "POST", name: "Messaging", icon: Send, service: "messaging-service", host: "cluster-node-04" },
-];
+/** Scroll to top on route change, or to the hash target if present. */
+function useScrollManagement() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const id = decodeURIComponent(hash.slice(1));
+      let tries = 0;
+      const attempt = () => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        else if (tries++ < 20) setTimeout(attempt, 50);
+      };
+      attempt();
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [pathname, hash]);
+}
+
+const Logo: React.FC = () => (
+  <Link to="/" className="group flex items-center gap-3 rounded-lg" aria-label={`${profile.name} — home`}>
+    <span className="corners grid h-9 w-9 place-items-center rounded-lg bg-surface-3 font-mono text-sm font-bold text-accent ring-1 ring-line-strong transition-colors group-hover:bg-surface-4">
+      {profile.initials}
+    </span>
+    <span className="leading-tight">
+      <span className="block font-display text-[15px] font-semibold tracking-[-0.005em] text-ink">{profile.name}</span>
+      <span className="block font-mono text-[10.5px] text-ink-3">backend.runtime · v2</span>
+    </span>
+  </Link>
+);
 
 export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
+  const reduce = useReducedMotion();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const currentRouteInfo = useMemo(() => {
-    return ROUTES_MAP.find(r => r.path === location.pathname) || {
-      path: location.pathname,
-      method: "GET",
-      name: "Unknown",
-      icon: AlertCircle,
-      service: "unknown",
-      host: "unknown"
+  useScrollManagement();
+
+  useEffect(() => setMenuOpen(false), [location.pathname, location.hash]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
     };
-  }, [location.pathname]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+  }, [menuOpen]);
+
+  const current = routes.find((r) => r.path === location.pathname);
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-bg-primary text-text-primary font-sans select-none">
-      
-      {/* Skip-to-content link — visible on focus, off-screen when not focused */}
+    <div className="atmosphere grain min-h-screen">
       <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-bg-secondary focus:text-text-primary focus:border focus:border-status-info focus:px-4 focus:py-2 focus:rounded focus:font-mono focus:text-xs focus:font-semibold"
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-surface-3 focus:px-4 focus:py-2 focus:text-sm focus:text-ink"
       >
-        Skip to main content
+        Skip to content
       </a>
 
-      {/* 1. Header (Height: 72px) */}
-      <header className="h-[72px] shrink-0 border-b border-white/[.06] bg-chrome-bg px-4 md:px-6 flex items-center justify-between">
-        
-        {/* Logo and metadata */}
-        <div className="flex items-center space-x-4">
-          <Link to="/" className="flex items-center space-x-2" aria-label="Sanjai L — Go to homepage">
-            <div className="w-8 h-8 rounded bg-status-info flex items-center justify-center text-bg-primary font-mono font-bold text-sm" aria-hidden="true">
-              LB
-            </div>
-            <div>
-              <span className="font-mono text-sm font-bold tracking-tight text-text-primary">
-                sanjai.dev
-              </span>
-              <span className="block text-[10px] font-mono text-text-muted">
-                v1.0.0-foundation
-              </span>
-            </div>
-          </Link>
-          <div 
-            title={`Active route path showing the HTTP method (${currentRouteInfo.method}) and endpoint URL (${location.pathname})`}
-            className="hidden sm:flex items-center space-x-1.5 font-mono text-xs text-text-muted border-l border-border-primary/60 pl-4"
-            aria-hidden="true"
-          >
-            <span className="text-status-success font-semibold">{currentRouteInfo.method}</span>
-            <span>{location.pathname}</span>
-          </div>
-        </div>
+      {/* Request-in-flight bar on every navigation */}
+      {!reduce && (
+        <motion.div
+          key={location.pathname}
+          aria-hidden="true"
+          className="fixed left-0 top-0 z-[65] h-[2px] bg-accent shadow-[0_0_12px_var(--color-accent)]"
+          initial={{ width: "0%", opacity: 1 }}
+          animate={{ width: "100%", opacity: [1, 1, 0] }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        />
+      )}
 
-        {/* Navigation - HTTP Request Lines */}
-        <nav aria-label="Main navigation" className="flex flex-wrap justify-end gap-0.5 md:gap-1">
-          {ROUTES_MAP.map((route) => {
-            const isActive = location.pathname === route.path;
-            return (
-              <Link
-                key={route.path}
-                to={route.path}
-                title={`View ${route.name} page (routes via ${route.method} method to ${route.service})`}
-                aria-label={`View ${route.name} page`}
-                aria-current={isActive ? "page" : undefined}
-                className="contents"
+      <header
+        className={`sticky top-0 z-50 transition-colors duration-300 ${
+          scrolled || menuOpen ? "border-b border-line bg-bg/80 backdrop-blur-xl" : "border-b border-transparent"
+        }`}
+      >
+        <Container className="flex h-[68px] items-center justify-between gap-4">
+          <div className="flex items-center gap-5">
+            <Logo />
+            {current && (
+              <span className="hidden items-center gap-2 border-l border-line pl-5 font-mono text-[11px] text-ink-3 xl:flex" aria-hidden="true">
+                <span className="h-1.5 w-1.5 rounded-full bg-ok" />
+                {current.service}
+              </span>
+            )}
+          </div>
+
+          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+            {routes.map((r) => (
+              <NavLink
+                key={r.path}
+                to={r.path}
+                end={r.path === "/"}
+                className={({ isActive }) =>
+                  `relative flex min-h-10 items-center gap-2 rounded-lg px-3 font-mono text-[13px] transition-colors ${
+                    isActive ? "text-ink" : "text-ink-3 hover:text-ink hover:bg-surface-3/60"
+                  }`
+                }
               >
-                <EndpointChip
-                  method={route.method}
-                  path={route.path}
-                  label={route.name}
-                  isActive={isActive}
-                />
-              </Link>
-            );
-          })}
-          <a
-            href="/resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Download resume, opens PDF in new tab"
-            title="Download resume PDF"
-            className="contents"
-          >
-            <EndpointChip method="GET" path="/resume.pdf" label="Resume" />
-          </a>
-        </nav>
+                {({ isActive }) => (
+                  <>
+                    <span className={`text-[10.5px] font-semibold ${r.method === "POST" ? "text-mutation" : "text-ok"} ${isActive ? "" : "opacity-70"}`}>
+                      {r.method}
+                    </span>
+                    <span>{r.path === "/" ? "/" : r.path}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-underline"
+                        className="absolute inset-x-3 -bottom-[13px] h-[2px] rounded-full bg-accent"
+                        transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                      />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="hidden min-h-10 items-center gap-2 rounded-lg border border-line-strong bg-surface-2/70 px-3 font-mono text-[12px] text-ink-3 transition-colors hover:border-accent/40 hover:text-ink sm:flex"
+              aria-label="Open command palette"
+            >
+              <Command size={13} aria-hidden="true" />
+              <span>K</span>
+            </button>
+            <a
+              href={profile.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden min-h-10 items-center gap-2 rounded-lg bg-accent px-3.5 text-[13px] font-medium text-on-accent transition-colors hover:bg-accent-strong sm:flex"
+            >
+              <FileDown size={15} aria-hidden="true" />
+              Résumé
+            </a>
+            <button
+              type="button"
+              className="grid h-11 w-11 place-items-center rounded-lg text-ink-2 hover:bg-surface-3 lg:hidden"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </Container>
+
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.nav
+              id="mobile-menu"
+              aria-label="Mobile"
+              className="h-[calc(100dvh-68px)] overflow-y-auto border-t border-line bg-bg lg:hidden"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <Container className="py-6">
+                <ul className="space-y-1">
+                  {routes.map((r) => (
+                    <li key={r.path}>
+                      <NavLink
+                        to={r.path}
+                        end={r.path === "/"}
+                        className={({ isActive }) =>
+                          `flex min-h-14 items-center justify-between rounded-xl px-4 ${isActive ? "bg-surface-3 text-ink" : "text-ink-2"}`
+                        }
+                      >
+                        <span className="flex items-center gap-3">
+                          <MethodBadge method={r.method} />
+                          <span className="font-display text-xl font-medium">{r.label}</span>
+                        </span>
+                        <span className="font-mono text-xs text-ink-3">{r.path}</span>
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6 grid grid-cols-2 gap-3">
+                  <a
+                    href={profile.resume}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-medium text-on-accent"
+                  >
+                    <FileDown size={16} aria-hidden="true" /> Résumé
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setPaletteOpen(true);
+                    }}
+                    className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong text-sm text-ink-2"
+                  >
+                    <Command size={15} aria-hidden="true" /> Search
+                  </button>
+                </div>
+              </Container>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
-      {/* Main Workspace Frame */}
-      <div className="flex flex-1 overflow-hidden relative">
-        {/* Center Workspace (Main active route content) */}
-        <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto bg-bg-primary p-4 md:p-6 lg:p-10">
-          <div className="max-w-[1400px] mx-auto min-h-[calc(100%-80px)]">
-            {children}
-          </div>
-        </main>
-      </div>
+      <main id="main" tabIndex={-1} className="outline-none">
+        {children}
+      </main>
 
-      {/* Footer */}
       <Footer />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 };
+
+const Footer: React.FC = () => (
+  <footer className="relative mt-24 border-t border-line bg-surface/60">
+    <Container className="grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div>
+        <Logo />
+        <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-3">
+          This frontend is the only real runtime here: React, TypeScript, Vite and Tailwind. Caches, brokers and queues on this site are
+          client-side simulations — the real ones live in the linked repositories.
+        </p>
+      </div>
+      <div>
+        <h2 className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-3">Routes</h2>
+        <ul className="space-y-2 text-sm">
+          {routes.map((r) => (
+            <li key={r.path}>
+              <Link to={r.path} className="inline-flex min-h-8 items-center gap-2 text-ink-2 hover:text-accent">
+                <span className="font-mono text-[11px] text-ink-3">{r.method}</span> {r.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-3">Connect</h2>
+        <ul className="space-y-2 text-sm">
+          <li>
+            <a href={`mailto:${profile.email}`} className="inline-flex min-h-8 items-center text-ink-2 hover:text-accent">
+              {profile.email}
+            </a>
+          </li>
+          <li>
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-2 text-ink-2 hover:text-accent">
+              <GithubIcon size={14} /> GitHub
+            </a>
+          </li>
+          <li>
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-2 text-ink-2 hover:text-accent">
+              <LinkedinIcon size={14} /> LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-2 text-ink-2 hover:text-accent">
+              <FileDown size={14} aria-hidden="true" /> Résumé (PDF)
+            </a>
+          </li>
+        </ul>
+      </div>
+    </Container>
+    <div className="border-t border-line">
+      <Container className="flex flex-col gap-2 py-5 font-mono text-[11px] text-ink-3 sm:flex-row sm:items-center sm:justify-between">
+        <span className="inline-flex items-center gap-2">
+          <span className="status-dot h-1.5 w-1.5 rounded-full bg-ok text-ok" aria-hidden="true" />
+          All systems operational
+        </span>
+        <span>© {new Date().getFullYear()} {profile.name}</span>
+      </Container>
+    </div>
+  </footer>
+);

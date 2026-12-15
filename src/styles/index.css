@@ -1,346 +1,213 @@
-@import url("https://api.fontshare.com/v2/css?f[]=general-sans@300,400,500,600,700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=JetBrains+Mono:wght@300..700&display=swap");
 @import "tailwindcss";
 
+/* ==========================================================================
+   Backend Runtime v2 — "Control Room"
+   Deep forest-black canvas, sage signature, blueprint grid, mono telemetry.
+   Every colour used by components is a token below; no raw hex in TSX.
+   ========================================================================== */
+
 @theme {
+  /* Surfaces (elevation 0 → 3) */
+  --color-bg: #090d0a;
+  --color-surface: #0f1511;
+  --color-surface-2: #141c16;
+  --color-surface-3: #1b251e;
+  --color-surface-4: #233026;
 
-  /* ==========================================
-     Architect Workspace
-     Premium Forest Sage v3 - 4-Level Elevation
-  ========================================== */
+  /* Lines */
+  --color-line: rgb(183 209 141 / 0.09);
+  --color-line-strong: rgb(183 209 141 / 0.2);
 
-  /* Level 0: Canvas Background */
-  --color-bg-primary: #435548;
-  --color-bg-secondary: #3D4F42;
+  /* Text — all ≥ 4.5:1 on surface-3 */
+  --color-ink: #eef3ea;
+  --color-ink-2: #bccab8;
+  --color-ink-3: #8d9e8a;
 
-  /* Level 1: Frame / Nav & Footer */
-  --color-navbar-bg: #37473C;
-  --color-navbar-hover: #485A4C;
-  --color-chrome-bg: #37473C;
+  /* Signature */
+  --color-accent: #b7d18d;
+  --color-accent-strong: #d4eab0;
+  --color-accent-dim: #6f8a4c;
+  --color-on-accent: #0e1a0d;
 
-  /* Level 2: Sections */
-  --color-section-dark: #526557;
-  --color-section-light: #DDE5D8;
+  /* Runtime status */
+  --color-ok: #86d98a;
+  --color-info: #8fbfe8;
+  --color-warn: #e3b860;
+  --color-err: #ee8576;
+  --color-async: #b3a6ec;
+  --color-mutation: #ddaa7f;
 
-  /* Level 3: Cards & Panels inside sections */
-  --color-card-bg: #627668;
-  --color-card-hover: #718576;
-  --color-modal-bg: #526557;
+  --font-display: "Clash Display", "General Sans", ui-sans-serif, sans-serif;
+  --font-sans: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Borders */
-  --color-border-primary: rgba(255,255,255,.09);
-  --color-border-light: rgba(255,255,255,.05);
-
-  /* Accent */
-  --color-signature: #B7D18D;
-  --color-signature-hover: #D2E8B2;
-
-  /* Blueprint Grid */
-  --color-grid: rgba(255,255,255,.08);
-  --color-grid-on-light: rgba(31,41,33,.12);
-
-  /* Shadows */
-  --shadow-elevation:
-    0 8px 24px rgba(0,0,0,.16),
-    inset 0 1px 0 rgba(255,255,255,.04);
-
-  --shadow-elevation-hover:
-    0 12px 32px rgba(0,0,0,.22),
-    inset 0 1px 0 rgba(255,255,255,.06);
-
-  /* Typography (Default for Dark Surfaces) */
-  --color-text-primary: #FCFCFB;
-  --color-text-secondary: #E2E9E3;
-  --color-text-muted: #AEB9AE;
-
-  /* Runtime Status Colors */
-  --color-status-success: #82D482;
-  --color-status-info: #AFC998;
-  --color-status-warning: #D3A74A;
-  --color-status-mutation: #B39A84;
-  --color-status-async: #9992BA;
-  --color-status-error: #CF6C6C;
-
-  /* Fonts */
-  --font-sans: "General Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-  --font-serif: "Fraunces", serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
-
   html {
+    background: var(--color-bg);
+    color-scheme: dark;
+    scroll-padding-top: 88px;
     scroll-behavior: smooth;
   }
 
   body {
-
     margin: 0;
-    padding: 0;
-
     font-family: var(--font-sans);
-
-    color: var(--color-text-primary);
-
-    background-color: var(--color-bg-primary);
-
-    background-image:
-
-      radial-gradient(
-        circle at top right,
-        rgba(255,255,255,.05),
-        transparent 35%
-      ),
-
-      radial-gradient(
-        circle at bottom left,
-        rgba(0,0,0,.18),
-        transparent 45%
-      ),
-
-      linear-gradient(
-        180deg,
-        #435548 0%,
-        #415345 35%,
-        #3D4F42 100%
-      );
-
-    background-attachment: fixed;
-
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-ink);
+    background: var(--color-bg);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* Override variables for the light hero surface */
-  .bg-section-light {
-    --color-text-primary: #1F2921;
-    --color-text-secondary: #3D4C3F;
-    --color-text-muted: #576859;
-    --color-border-primary: rgba(31, 41, 33, 0.12);
-    --color-border-light: rgba(31, 41, 33, 0.06);
-    --color-grid: rgba(31, 41, 33, 0.08);
-    --color-status-info: #2E4C33;     /* Dark green status-info for visible button labels */
-    --color-status-success: #1E5C2F;  /* Dark green success status on light backgrounds */
-  }
-
-  .bg-section-light .status-badge {
-    background: rgba(46, 76, 51, 0.08);
-    color: #2E4C33;
-    border: 1px solid rgba(46, 76, 51, 0.25);
-  }
-
-  /* High contrast styling for primary action buttons inside light surfaces and resume button */
-  .bg-section-light button.bg-status-info,
-  .bg-section-light button.bg-status-info span,
-  .bg-section-light button.bg-status-info svg,
-  .btn-resume,
-  .btn-resume span,
-  .btn-resume svg {
-    color: #FCFCFB !important;
-    stroke: #FCFCFB !important;
-  }
-
-  .bg-section-light button.bg-status-info:hover,
-  .bg-section-light button.bg-status-info:hover span,
-  .bg-section-light button.bg-status-info:hover svg,
-  .btn-resume:hover,
-  .btn-resume:hover span,
-  .btn-resume:hover svg {
-    background-color: #1a2c1f !important;
-    color: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-  }
-
-  code,
-  pre {
-    font-family: var(--font-mono);
-  }
-
-  /* Better card defaults */
-
-  .glass-card {
-
-    background: var(--color-card-bg);
-
-    border: 1px solid var(--color-border-primary);
-
-    border-radius: 18px;
-
-    box-shadow: var(--shadow-elevation);
-
-    transition: .25s ease;
-  }
-
-  .glass-card:hover {
-
-    background: var(--color-card-hover);
-
-    transform: translateY(-2px);
-
-    box-shadow: var(--shadow-elevation-hover);
-  }
-
-  /* Buttons */
-
-  .primary-button {
-
-    background: #5C735F;
-
-    color: var(--color-text-on-dark);
-
-    border: 1px solid rgba(255,255,255,.12);
-
-    transition: .2s;
-  }
-
-  .primary-button:hover {
-
-    background: #6A836C;
-
-    border-color: rgba(255,255,255,.20);
-  }
-
-  /* Badges */
-
-  .status-badge {
-
-    background: rgba(183,209,141,.12);
-
-    color: #DDF5C2;
-
-    border: 1px solid rgba(183,209,141,.35);
-
-    backdrop-filter: blur(8px);
-  }
-
-  /* Scrollbar */
-
-  ::-webkit-scrollbar {
-    width: 9px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--color-bg-primary);
-  }
-
-  ::-webkit-scrollbar-thumb {
-
-    background: #70856F;
-
-    border-radius: 999px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-
-    background: var(--color-signature);
-  }
-
-  * {
-
-    scrollbar-width: thin;
-
-    scrollbar-color:
-      #70856F
-      var(--color-bg-primary);
+    text-rendering: optimizeLegibility;
   }
 
   ::selection {
+    background: rgb(183 209 141 / 0.35);
+    color: var(--color-ink);
+  }
 
-    background: rgba(183,209,141,.35);
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
 
-    color: #1F2A1F;
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-surface-4) var(--color-bg);
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-@utility bg-blueprint-grid {
+/* Page-wide atmosphere: soft sage glow + blueprint grid that fades out */
+@utility atmosphere {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(183 209 141 / 0.09), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgb(143 191 232 / 0.05), transparent 60%),
+    var(--color-bg);
+}
 
+@utility blueprint {
   background-image:
-
-    linear-gradient(
-      to right,
-      var(--color-grid) 1px,
-      transparent 1px
-    ),
-
-    linear-gradient(
-      to bottom,
-      var(--color-grid) 1px,
-      transparent 1px
-    );
-
-  background-size: 32px 32px;
+    linear-gradient(to right, rgb(183 209 141 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(183 209 141 / 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
-@utility bg-blueprint-grid-light {
-
-  background-image:
-
-    linear-gradient(
-      to right,
-      var(--color-grid-on-light) 1px,
-      transparent 1px
-    ),
-
-    linear-gradient(
-      to bottom,
-      var(--color-grid-on-light) 1px,
-      transparent 1px
-    );
-
-  background-size: 32px 32px;
+@utility blueprint-fade {
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 30%, transparent 80%);
 }
 
-@utility card-elevated {
-
-  background: var(--color-card-bg);
-
-  border: 1px solid var(--color-border-primary);
-
-  border-radius: 18px;
-
-  box-shadow: var(--shadow-elevation);
-
-  transition: all .25s ease;
+/* Corner brackets — the signature "schematic" frame, drawn in one pseudo-element */
+@utility corners {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    border-radius: inherit;
+    --c: var(--corner-color, rgb(183 209 141 / 0.55));
+    --l: 12px;
+    --t: 1.5px;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--l) var(--t),
+      linear-gradient(var(--c), var(--c)) top left / var(--t) var(--l),
+      linear-gradient(var(--c), var(--c)) top right / var(--l) var(--t),
+      linear-gradient(var(--c), var(--c)) top right / var(--t) var(--l),
+      linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--t),
+      linear-gradient(var(--c), var(--c)) bottom left / var(--t) var(--l),
+      linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--t),
+      linear-gradient(var(--c), var(--c)) bottom right / var(--t) var(--l);
+    background-repeat: no-repeat;
+    transition: --c 0.2s;
+  }
 }
 
-@utility card-elevated-hover {
-
-  background: var(--color-card-hover);
-
-  box-shadow: var(--shadow-elevation-hover);
-
-  transform: translateY(-2px);
+@utility panel {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 40%), var(--color-surface-2);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.03) inset,
+    0 20px 40px -24px rgb(0 0 0 / 0.6);
 }
 
-@utility terminal-panel {
-
-  background: rgba(79,100,85,.96);
-
-  border: 1px solid rgba(255,255,255,.08);
-
-  backdrop-filter: blur(12px);
-
-  box-shadow: var(--shadow-elevation);
+@utility glow-accent {
+  box-shadow:
+    0 0 0 1px rgb(183 209 141 / 0.35),
+    0 10px 40px -10px rgb(183 209 141 / 0.35);
 }
 
-@utility chip {
+@utility text-gradient {
+  background: linear-gradient(180deg, var(--color-ink) 30%, var(--color-ink-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
-  background: rgba(255,255,255,.06);
+@utility grain {
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
 
-  color: var(--color-text-on-dark-muted);
+/* Diagram packet + edge animations */
+@keyframes dash-flow {
+  to { stroke-dashoffset: -16; }
+}
 
-  border: 1px solid rgba(255,255,255,.08);
+@keyframes blink {
+  50% { opacity: 0; }
+}
 
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+.edge-async {
+  stroke-dasharray: 4 4;
+  animation: dash-flow 1s linear infinite;
+}
+
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+
+.status-dot {
+  position: relative;
+}
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   border-radius: 999px;
-
-  padding: .35rem .75rem;
-}
-
-@utility chip-active {
-
-  background: rgba(183,209,141,.12);
-
-  color: #E6F8D4;
-
-  border: 1px solid rgba(183,209,141,.35);
+  background: currentColor;
+  animation: pulse-ring 2s var(--ease-out-expo) infinite;
 }
