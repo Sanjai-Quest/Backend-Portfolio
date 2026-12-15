@@ -15,8 +15,8 @@
 
 | Route | Service | What it shows |
 | :--- | :--- | :--- |
-| `GET /` | gateway-service | Hero with a dotted globe arcing requests out of Chennai, proof metrics (−38% API latency, 85%+ coverage, HackHustle 2.0, Drestein Best Event), flagship work, experience with the ChatBotV2 companion repo, skills linked to evidence, **live GitHub + LeetCode activity**, a trace-waterfall site map |
-| `GET /about` | identity-service | Bio, education, Retech internship and ChatBotV2, milestones with a scroll-driven flight path that holds at the latest milestone, toolbox, how this site is built |
+| `GET /` | gateway-service | Hero with a dotted globe arcing requests out of Chennai, proof metrics (10 ms cache hits and 68% fewer LLM calls in ChatBotV2, HackHustle 2.0, Drestein Best Event), flagship work, the Retech internship and ChatBotV2, skills linked to evidence, **live GitHub + LeetCode activity**, a trace-waterfall site map |
+| `GET /about` | identity-service | Bio, education, the Retech internship (ChatBotV2), milestones with a scroll-driven flight path that holds at the latest milestone, toolbox, how this site is built |
 | `GET /projects` | catalog-service | Five case studies, each with an animated architecture diagram, highlights and runtime spec. Three have a **Run it** tab |
 | `POST /contact` | messaging-service | A contact form with a live request inspector showing the payload and the measured response time |
 
@@ -55,7 +55,7 @@ Each simulation sits inside its own case study, next to the architecture diagram
 | [PlanWizz](https://github.com/Sanjai-Quest/PlanWiz_TimeTable-SEC) | CSP-based clash-free timetable generator from enrollment PDFs ([live demo](https://planwizz-frontend-2x1o.onrender.com/)) | Spring Boot, Java, React, CSP |
 | [DunesDay](https://github.com/Sanjai-Quest/DunesDay_Pred) | Explainable box-office prediction ([live demo](https://dunesday-frontend-sm6b.onrender.com/)) | XGBoost, SHAP, FastAPI, React |
 | [CineScope](https://github.com/Sanjai-Quest/CineScope) | Relational ingestion and ORM foundations | Spring Boot, MySQL, JPA/Hibernate |
-| [ChatBotV2](https://github.com/Sanjai-Quest/ChatBotV2) | Redis-cached customer-support chatbot, the public companion to the internship work | FastAPI, Redis, scikit-learn, Groq LLM, pytest |
+| [ChatBotV2](https://github.com/Sanjai-Quest/ChatBotV2) | Redis-cached customer-support chatbot, built during the Retech internship | FastAPI, Redis, scikit-learn, Groq LLM, pytest |
 
 Render-hosted demos run on a free tier; the first request can take 20–50s to wake up.
 
@@ -76,7 +76,7 @@ src/
     SignalField.tsx    # page-header canvas: a live request graph
     FlightPath.tsx     # scroll-driven plane on the About milestones timeline
     activity/          # GitHub + LeetCode cards and heatmaps
-    CompanionCard.tsx  # ChatBotV2 card
+    InternshipCard.tsx # Retech internship and ChatBotV2
     lab/               # simulation kit: useSim, Stage, packets (WAAPI), LogStream
     sims/              # ScanPipelineSim, ClaimStreamSim, CspSim + csp.ts solver
     ui/primitives.tsx  # buttons, chips, headings, reveal-on-scroll

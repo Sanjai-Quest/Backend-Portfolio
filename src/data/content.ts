@@ -64,35 +64,26 @@ export const experience = {
   role: "Software Engineering Intern",
   period: "Dec 2024 – Jan 2025",
   location: "Remote, India",
-  tech: ["Java", "Spring Boot", "Redis", "scikit-learn", "JUnit 5", "REST APIs"],
+  project: {
+    name: "ChatBotV2",
+    kicker: "Redis-cached customer-support chatbot",
+    repo: "https://github.com/Sanjai-Quest/ChatBotV2",
+    summary:
+      "A customer-support chatbot service: a TF-IDF classifier routes each query to one of 27 intents, an LLM writes the answer, and Redis answers repeated questions without calling the LLM again.",
+  },
+  tech: ["Python", "FastAPI", "Redis", "scikit-learn", "Groq LLM", "pytest", "Docker"],
   bullets: [
-    "Delivered a Java REST API feature independently on a live production SaaS platform, collaborating cross-functionally with senior engineers across the full Agile lifecycle to ensure on-time delivery.",
-    "Optimized API response time by 38% (800 ms → 500 ms) by architecting and implementing a Redis caching layer, owned end-to-end from design through deployment.",
-    "Trained and tuned a TF-IDF + Linear SVM intent classifier (scikit-learn) on labeled customer-support queries across order-status, refund, cancellation and payment intents, and integrated it into the production chatbot backend for real-time intent routing.",
-    "Sustained unit test coverage above 85% using JUnit 5 and diagnosed/resolved 3 production defects, applying peer code review feedback to harden bug-free release quality.",
+    "Built the chatbot backend in FastAPI (POST /chat, GET /stats, admin flush): a word + character TF-IDF and Logistic Regression classifier routes each query to one of 27 support intents, and a Groq-hosted LLM writes the reply from that intent's reference responses.",
+    "Put a Redis exact-match cache in front of the LLM, keyed on a SHA-256 of the normalized query with TTL expiry. Cache hits answer in about 10 ms (p50) against about 520 ms for an LLM call, and 68 of 100 LLM calls were avoided in a simulated Zipf workload.",
+    "Kept cached answers safe: order-specific intents and low-confidence queries bypass the cache. After \"how do I track my order?\" was wrongly rejected, I recalibrated the confidence threshold from 0.50 to 0.35 using the validation split's confidence percentiles.",
+    "Trained on the Bitext customer-support dataset (26,872 rows, 80/10/10 stratified split) to 0.999 test accuracy, and kept a separate messy-query set (11/20 correct) to measure real phrasing honestly.",
+    "Made it deployable: per-visitor rate limiting that cannot be dodged with a spoofed X-Forwarded-For header, LLM timeouts with fallbacks, a global LLM call cap sized to Groq's token limit, a pytest suite (cache hits, TTL, flush, LLM failure), Docker Compose and a Render blueprint.",
   ],
-};
-
-/** Public companion repository for the internship work. */
-export const companion = {
-  title: "ChatBotV2",
-  kicker: "Redis-cached customer-support chatbot",
-  repo: "https://github.com/Sanjai-Quest/ChatBotV2",
-  summary:
-    "The internship's core idea rebuilt in the open: a TF-IDF classifier routes each support query to one of 27 intents, and repeated questions are answered from Redis instead of calling the LLM again.",
-  stack: ["FastAPI", "Redis", "scikit-learn", "Groq LLM", "pytest", "Docker"],
   stats: [
     { value: "10 ms", label: "Cache-hit p50", note: "vs ~520 ms when the LLM is called" },
     { value: "68 / 100", label: "LLM calls avoided", note: "per run, simulated Zipf traffic" },
-    { value: "0.999", label: "Intent test accuracy", note: "27 intents · Bitext (synthetic) dataset" },
+    { value: "0.999", label: "Intent test accuracy", note: "27 intents · Bitext dataset" },
   ],
-  highlights: [
-    "Exact-match cache keys (sha256 of the normalized query) with TTL expiry",
-    "Non-cacheable intents and low-confidence queries bypass the cache",
-    "Per-visitor rate limiting that resists spoofed X-Forwarded-For headers",
-    "Benchmark harness comparing cache on vs off against live Redis + LLM",
-  ],
-  note: "Internship code is private · this one is public",
 };
 
 export interface Metric {
@@ -106,8 +97,8 @@ export interface Metric {
 }
 
 export const metrics: Metric[] = [
-  { value: 38, prefix: "−", suffix: "%", label: "API response time", source: "Redis caching layer · Retech internship", href: "/about#experience" },
-  { value: 85, suffix: "%+", label: "Unit test coverage", source: "JUnit 5 on a production SaaS platform", href: "/about#experience" },
+  { value: 10, suffix: " ms", label: "Cache-hit latency (p50)", source: "vs ~520 ms LLM call · ChatBotV2, Retech internship", href: "/about#experience" },
+  { value: 68, suffix: "%", label: "LLM calls avoided", source: "Redis cache in front of the LLM · ChatBotV2", href: "/about#experience" },
   { value: 2, suffix: "nd", label: "Place, HackHustle 2.0", source: "TriNetra AI · Saveetha Engineering College", href: "/projects#trinetra" },
   { value: 0, display: "Best", label: "Event award, Drestein 2026", source: "Led prompt.sprint.launch", href: "/about#timeline" },
 ];
@@ -124,7 +115,6 @@ export const capabilities: Capability[] = [
     name: "Java",
     description: "Building reliable backend services with strong typing and JVM performance in mind.",
     proof: [
-      { label: "Retech", href: "/about#experience" },
       { label: "PlanWizz", href: "/projects#planwizz" },
       { label: "DevSecWatch", href: "/projects#devsecwatch" },
     ],
@@ -141,9 +131,9 @@ export const capabilities: Capability[] = [
   },
   {
     name: "Caching",
-    description: "Applying Redis to cut redundant reads and reduce API response time.",
+    description: "Applying Redis to cut redundant reads and expensive calls, and deciding what is safe to cache.",
     proof: [
-      { label: "Retech −38%", href: "/about#experience" },
+      { label: "ChatBotV2 · 10 ms hits", href: "/about#experience" },
       { label: "DevSecWatch", href: "/projects#devsecwatch" },
       { label: "Run the scan cache", href: "/projects?run=devsecwatch#devsecwatch" },
     ],
@@ -205,6 +195,7 @@ export const engineeringFocus = [
 export const toolbox: { group: string; items: string[] }[] = [
   { group: "Core", items: ["Java", "Spring Boot", "REST APIs"] },
   { group: "Data", items: ["PostgreSQL", "Redis"] },
+  { group: "Python & ML", items: ["Python", "FastAPI", "scikit-learn", "LLM APIs"] },
   { group: "Messaging", items: ["RabbitMQ", "Kafka", "Messaging Systems"] },
   { group: "Architecture", items: ["Distributed Systems", "Event-Driven Architecture", "Microservices", "Caching"] },
 ];

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Code2, Copy, FileDown, FolderGit2, Search, CornerDownLeft } from "lucide-react";
-import { companion, profile, projects, routes } from "../data/content";
+import { experience, profile, projects, routes } from "../data/content";
 import { GithubIcon, LinkedinIcon, MethodBadge } from "./ui/primitives";
 
 interface Command {
@@ -98,9 +98,9 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
         id: "chatbotv2",
         group: "Actions",
         label: "Open ChatBotV2 repo",
-        hint: "Redis-cached support chatbot · internship companion",
+        hint: "Redis-cached support chatbot · Retech internship",
         icon: <FolderGit2 size={15} aria-hidden="true" />,
-        run: () => window.open(companion.repo, "_blank", "noopener,noreferrer"),
+        run: () => window.open(experience.project.repo, "_blank", "noopener,noreferrer"),
       },
     ],
     [navigate, copied],
