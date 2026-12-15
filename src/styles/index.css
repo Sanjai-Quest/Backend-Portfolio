@@ -258,21 +258,46 @@
 .aurora-1 {
   top: -38vmax;
   right: -22vmax;
-  background: radial-gradient(circle, rgb(183 209 141 / 0.15), rgb(183 209 141 / 0.04) 40%, transparent 66%);
+  background: radial-gradient(circle, rgb(var(--glow-1) / 0.15), rgb(var(--glow-1) / 0.04) 40%, transparent 66%);
 }
 .aurora-2 {
   top: 18vh;
   left: -32vmax;
-  background: radial-gradient(circle, rgb(143 191 232 / 0.12), rgb(143 191 232 / 0.035) 42%, transparent 66%);
+  background: radial-gradient(circle, rgb(var(--glow-2) / 0.12), rgb(var(--glow-2) / 0.035) 42%, transparent 66%);
   animation-duration: 58s;
   animation-delay: -20s;
 }
 .aurora-3 {
   bottom: -40vmax;
   right: -12vmax;
-  background: radial-gradient(circle, rgb(179 166 236 / 0.11), rgb(179 166 236 / 0.03) 42%, transparent 66%);
+  background: radial-gradient(circle, rgb(var(--glow-3) / 0.11), rgb(var(--glow-3) / 0.03) 42%, transparent 66%);
   animation-duration: 64s;
   animation-delay: -34s;
+}
+
+/* Per-page colour wash, matched to each page's backdrop scene. */
+.site-backdrop {
+  --glow-1: 183 209 141;
+  --glow-2: 143 191 232;
+  --glow-3: 179 166 236;
+}
+.site-backdrop[data-scene="terrain"] {
+  --glow-1: 227 184 96;
+  --glow-2: 183 209 141;
+  --glow-3: 143 191 232;
+}
+.site-backdrop[data-scene="circuit"] {
+  --glow-1: 143 191 232;
+  --glow-2: 143 191 232;
+  --glow-3: 183 209 141;
+}
+.site-backdrop[data-scene="signal"] {
+  --glow-1: 183 209 141;
+  --glow-2: 179 166 236;
+  --glow-3: 143 191 232;
+}
+.site-backdrop .aurora {
+  transition: background 1.2s ease;
 }
 
 @keyframes aurora-drift {
@@ -281,13 +306,17 @@
   100% { transform: translate3d(5vmax, -3vmax, 0) scale(0.96); }
 }
 
-.dot-grid {
+/* The scene canvas: sized to the large viewport so mobile toolbars don't resize it. */
+.backdrop-canvas {
   position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgb(183 209 141 / 0.16) 1px, transparent 1.3px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(ellipse 120% 90% at 70% 0%, black 10%, transparent 70%);
-  opacity: 0.55;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.backdrop-canvas.is-ready {
+  opacity: 1;
 }
 
 .grain-tile {

@@ -60,7 +60,7 @@ const Heatmap: React.FC<{ days: Day[] | null; tone: Tone; unit: string; label: s
             </span>
           ))}
         </div>
-        <div className="grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridTemplateColumns: `repeat(${weeks.length}, 11px)` }}>
+        <div className={`grid grid-flow-col grid-rows-7 gap-[3px] ${days ? "" : "animate-pulse"}`} style={{ gridTemplateColumns: `repeat(${weeks.length}, 11px)` }}>
           {weeks.flatMap((w, wi) =>
             Array.from({ length: 7 }, (_, di) => {
               const d = w[di];
@@ -68,7 +68,7 @@ const Heatmap: React.FC<{ days: Day[] | null; tone: Tone; unit: string; label: s
                 <span
                   key={`${wi}-${di}`}
                   title={d ? `${plural(d.count, unit)} on ${d.date}` : undefined}
-                  className={`h-[11px] w-[11px] rounded-[3px] ${d ? LEVELS[tone][d.level] : days ? "bg-transparent" : "animate-pulse bg-surface-4/50"}`}
+                  className={`h-[11px] w-[11px] rounded-[3px] ${d ? LEVELS[tone][d.level] : days ? "bg-transparent" : "bg-surface-4/50"}`}
                 />
               );
             }),
