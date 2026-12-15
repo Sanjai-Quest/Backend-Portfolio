@@ -7,7 +7,6 @@ import { Lightbox } from "../components/Lightbox";
 import { InternshipCard } from "../components/InternshipCard";
 import { FlightPath } from "../components/FlightPath";
 import { IdBadge } from "../components/IdBadge";
-import { SignalField } from "../components/SignalField";
 import { ButtonLink, Chip, Container, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
 
 /** The plane parks at the last milestone reached, the one before the open "current" item. */
@@ -22,14 +21,13 @@ export const About: React.FC = () => {
     <>
       <Seo
         title="About — Sanjai L"
-        description="About Sanjai L: final-year at Saveetha Engineering College (CGPA 8.16), software engineering intern at Retech Solutions (built ChatBotV2, a Redis-cached support chatbot), HackHustle 2.0 runner-up and Drestein 2026 Best Event lead."
+        description="About Sanjai L: final-year at Saveetha Engineering College (CGPA 8.16), AI intern at Retech Solutions (built ChatBotV2, an LLM support chatbot with a Redis cache), now focused on Java backend engineering, HackHustle 2.0 runner-up and Drestein 2026 Best Event lead."
         path="/about"
       />
 
       {/* Identity header */}
       <header className="relative overflow-hidden border-b border-line">
         <div className="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true" />
-        <SignalField className="opacity-50 [mask-image:linear-gradient(to_right,transparent_10%,black_70%)] max-lg:opacity-25" />
         <Container className="relative grid items-center gap-12 pb-16 pt-16 md:pt-24 lg:grid-cols-[1.4fr_1fr] lg:pb-24">
           <div className="animate-fade-up">
             <p className="mb-7 flex items-center gap-3 font-mono text-[12px] text-ink-3">

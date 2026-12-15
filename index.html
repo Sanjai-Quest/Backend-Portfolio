@@ -8,7 +8,14 @@
 
     <link rel="preload" href="/fonts/clash-display-600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" as="image" href="/img/trinetra-hero.webp" type="image/webp" fetchpriority="high" />
+    <script>
+      // The hero photo is only on the home page, so only preload it there.
+      if (location.pathname === "/") {
+        var l = document.createElement("link");
+        l.rel = "preload"; l.as = "image"; l.href = "/img/trinetra-hero.webp"; l.type = "image/webp"; l.fetchPriority = "high";
+        document.head.appendChild(l);
+      }
+    </script>
 
     <title>Sanjai L — Backend Engineer</title>
     <meta

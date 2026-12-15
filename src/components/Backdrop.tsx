@@ -9,10 +9,11 @@ import React, { useEffect, useRef } from "react";
  *   circuit  (Projects) a blueprint grid with circuit traces, pulses and a slow scan beam
  *   signal   (Contact)  radar rings, a rotating sweep and waveforms
  *
- * Cost control: static geometry is pre-rendered to offscreen canvases on resize;
- * each frame only blits those and draws a few dozen moving strokes. Frames are capped
- * at ~30 fps, the loop stops while the tab is hidden, the terrain scene redraws only on
- * scroll, and reduced motion draws a single still frame.
+ * Cost control: static geometry is pre-rendered to offscreen canvases on resize and
+ * blitted to a "still" canvas only when the page scrolls. A second "motion" canvas,
+ * at lower pixel density, holds only the moving marks and is the only thing redrawn
+ * every frame (capped at ~30 fps). The loop stops while the tab is hidden, the terrain
+ * scene has no loop at all, and reduced motion draws a single still frame.
  */
 
 export type BackdropScene = "gateway" | "terrain" | "circuit" | "signal";
@@ -53,9 +54,16 @@ interface Frame {
   boost: number; // 0.. extra speed from scroll velocity
 }
 
+/**
+ * Each scene paints on two stacked canvases. The still layer (grids, lanes,
+ * contours) is repainted only when the page scrolls; the motion layer holds
+ * just the moving marks and is the only thing redrawn every frame.
+ */
 interface Scene {
-  animated: boolean;
-  draw(ctx: CanvasRenderingContext2D, f: Frame): void;
+  /** True when the still layer moves with scroll (parallax) and must repaint then. */
+  parallax: boolean;
+  still(ctx: CanvasRenderingContext2D, f: Frame): void;
+  motion?(ctx: CanvasRenderingContext2D, f: Frame): void;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -115,12 +123,17 @@ function gateway(w: number, h: number, dpr: number): Scene {
     })),
   );
 
+  const offset = (f: Frame) => -((f.scroll * 0.18) % h);
+
   return {
-    animated: true,
-    draw(ctx, f) {
-      const oy = -((f.scroll * 0.18) % h);
+    parallax: true,
+    still(ctx, f) {
+      const oy = offset(f);
       ctx.drawImage(tile.c, 0, oy, w, h);
       ctx.drawImage(tile.c, 0, oy + h, w, h);
+    },
+    motion(ctx, f) {
+      const oy = offset(f);
       ctx.lineCap = "round";
       ctx.lineWidth = 1.6;
       for (const p of packets) {
@@ -289,8 +302,8 @@ function terrain(w: number, h: number, dpr: number): Scene {
   if (w >= 700) for (let y = step / 2; y < H; y += step, lat -= 0.5) g.fillText(`${lat.toFixed(1)}°N`, 6, y - 4);
 
   return {
-    animated: false,
-    draw(ctx, f) {
+    parallax: true,
+    still(ctx, f) {
       const oy = -f.progress * (H - h);
       ctx.drawImage(map.c, 0, oy, w, H);
     },
@@ -394,9 +407,11 @@ function circuit(w: number, h: number, dpr: number): Scene {
 
   let pattern: CanvasPattern | null = null;
 
+  const offset = (f: Frame) => -((f.scroll * 0.14) % h);
+
   return {
-    animated: true,
-    draw(ctx, f) {
+    parallax: true,
+    still(ctx, f) {
       // Grid (pattern in CSS pixels).
       pattern ??= ctx.createPattern(cell.c, "repeat");
       if (pattern) {
@@ -405,10 +420,12 @@ function circuit(w: number, h: number, dpr: number): Scene {
         ctx.fillStyle = pattern;
         ctx.fillRect(0, 0, w, h);
       }
-      const oy = -((f.scroll * 0.14) % h);
+      const oy = offset(f);
       ctx.drawImage(tile.c, 0, oy, w, h);
       ctx.drawImage(tile.c, 0, oy + h, w, h);
-
+    },
+    motion(ctx, f) {
+      const oy = offset(f);
       // Pulses travelling along the traces, then resting.
       for (const tr of traces) {
         const cycle = tr.len / tr.speed + 2.2;
@@ -476,10 +493,11 @@ function signal(w: number, h: number, dpr: number): Scene {
   ];
 
   return {
-    animated: true,
-    draw(ctx, f) {
+    parallax: false,
+    still(ctx) {
       ctx.drawImage(base.c, 0, 0, w, h);
-
+    },
+    motion(ctx, f) {
       // Rotating sweep (one turn every 9 s).
       const ang = ((f.t % 9) / 9) * Math.PI * 2;
       ctx.save();
@@ -542,17 +560,21 @@ const SCENES = { gateway, terrain, circuit, signal };
 /* -------------------------------------------------------------------------- */
 
 export const Backdrop: React.FC<{ scene: BackdropScene }> = ({ scene }) => {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const stillRef = useRef<HTMLCanvasElement>(null);
+  const motionRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    const still = stillRef.current;
+    const motion = motionRef.current;
+    const sctx = still?.getContext("2d");
+    const mctx = motion?.getContext("2d");
+    if (!still || !motion || !sctx || !mctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let w = 0;
     let h = 0;
     let dpr = 1;
+    let mdpr = 1;
     let current: Scene | null = null;
     let frame = 0;
     let last = 0;
@@ -571,39 +593,56 @@ export const Backdrop: React.FC<{ scene: BackdropScene }> = ({ scene }) => {
       return { t: Math.max(0, (now - start) / 1000), dt, scroll: reduce ? 0 : scroll, progress: reduce ? 0 : Math.min(1, scroll / max), boost: reduce ? 0 : boost };
     };
 
-    const render = (now: number, dt: number) => {
+    const paintStill = (f: Frame) => {
       if (!current) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      current.draw(ctx, frameAt(now, dt));
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sctx.clearRect(0, 0, w, h);
+      current.still(sctx, f);
+    };
+    const paintMotion = (f: Frame) => {
+      if (!current?.motion) return;
+      mctx.setTransform(mdpr, 0, 0, mdpr, 0, 0);
+      mctx.clearRect(0, 0, w, h);
+      current.motion(mctx, f);
     };
 
     const build = () => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = still.getBoundingClientRect();
       const nw = Math.max(1, Math.round(rect.width));
       const nh = Math.max(1, Math.round(rect.height));
       // Ignore small height changes (mobile address bar) to avoid rebuilding.
       if (current && nw === w && Math.abs(nh - h) < 140) return;
       w = nw;
       h = nh;
-      // Faint backdrop lines don't need full retina density; this halves the pixels to paint.
+      // Faint backdrop lines don't need full retina density, and the small moving
+      // marks need even less: fewer pixels is the main cost on machines without a GPU.
       dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      canvas.width = Math.ceil(w * dpr);
-      canvas.height = Math.ceil(h * dpr);
+      mdpr = Math.min(window.devicePixelRatio || 1, 1);
+      still.width = Math.ceil(w * dpr);
+      still.height = Math.ceil(h * dpr);
+      motion.width = Math.ceil(w * mdpr);
+      motion.height = Math.ceil(h * mdpr);
       current = SCENES[scene](w, h, dpr);
-      render(performance.now(), 0);
+      const f = frameAt(performance.now(), 0);
+      paintStill(f);
+      paintMotion(f);
     };
 
-    const loop = (now: number) => {
-      frame = requestAnimationFrame(loop);
-      if (now - lastDraw < 31) return; // ~30 fps is plenty for a backdrop
+    const draw = (now: number, withStill: boolean) => {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       lastDraw = now;
-      render(now, dt);
+      const f = frameAt(now, dt);
+      if (withStill) paintStill(f);
+      paintMotion(f);
+    };
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop);
+      if (now - lastDraw < 31) return; // ~30 fps is plenty for a backdrop
+      draw(now, false);
     };
     const play = () => {
-      if (reduce || frame || document.hidden || !current?.animated) return;
+      if (reduce || frame || document.hidden || !current?.motion) return;
       last = 0;
       frame = requestAnimationFrame(loop);
     };
@@ -612,18 +651,20 @@ export const Backdrop: React.FC<{ scene: BackdropScene }> = ({ scene }) => {
       frame = 0;
     };
 
-    // Scroll-only scenes redraw on scroll; animated scenes read scroll in their loop.
+    // Parallax scenes repaint both layers together (at most once per frame) while
+    // the page scrolls, so moving marks stay locked to the lanes they travel on.
     let scrollQueued = 0;
     const onScroll = () => {
-      if (reduce || current?.animated || scrollQueued) return;
-      scrollQueued = requestAnimationFrame(() => {
+      if (reduce || !current?.parallax || scrollQueued) return;
+      scrollQueued = requestAnimationFrame((now) => {
         scrollQueued = 0;
-        render(performance.now(), 0);
+        draw(now, true);
       });
     };
 
     build();
-    canvas.classList.add("is-ready");
+    still.classList.add("is-ready");
+    motion.classList.add("is-ready");
     play();
 
     let resizeTimer: ReturnType<typeof setTimeout>;
@@ -654,5 +695,10 @@ export const Backdrop: React.FC<{ scene: BackdropScene }> = ({ scene }) => {
     };
   }, [scene]);
 
-  return <canvas ref={ref} key={scene} aria-hidden="true" className="backdrop-canvas" />;
+  return (
+    <React.Fragment key={scene}>
+      <canvas ref={stillRef} aria-hidden="true" className="backdrop-canvas" />
+      <canvas ref={motionRef} aria-hidden="true" className="backdrop-canvas" />
+    </React.Fragment>
+  );
 };
