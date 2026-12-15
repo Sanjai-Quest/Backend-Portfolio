@@ -1,589 +1,398 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Helmet } from "react-helmet-async";
-import { Mail, Send, CheckCircle, AlertCircle, ExternalLink } from "lucide-react";
-import { SectionHeader } from "../components/SectionHeader";
-import { Button } from "../components/Button";
-import { RequestPacket } from "../components/RequestPacket";
+import React, { useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { AlertCircle, CheckCircle2, Copy, Loader2, Mail, Send } from "lucide-react";
+import { profile } from "../data/content";
 import { sendContactEmail } from "../services/email";
+import { Seo } from "../components/Seo";
+import { Button, Container, GithubIcon, LinkedinIcon, PageHeader, Reveal } from "../components/ui/primitives";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-type SubmitState =
+type Phase =
   | { phase: "idle" }
   | { phase: "inflight" }
-  | { phase: "success" }
-  | { phase: "error"; status: number; message: string };
+  | { phase: "success"; ms: number; to: string }
+  | { phase: "error"; status: number | null; message: string };
 
-interface FormValues {
+interface Values {
   name: string;
   email: string;
   subject: string;
   message: string;
 }
+type Errors = Partial<Record<keyof Values, string>>;
 
-interface FormErrors {
-  name?: string;
-  email?: string;
-  subject?: string;
-  message?: string;
-}
+const EMPTY: Values = { name: "", email: "", subject: "", message: "" };
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-/** Minimal email-shape check matching the server-side one. */
+/** Minimal email-shape check. */
 function isValidEmailShape(value: string): boolean {
-  const atIdx = value.indexOf("@");
-  if (atIdx < 1) return false;
-  const domain = value.slice(atIdx + 1);
+  const at = value.indexOf("@");
+  if (at < 1) return false;
+  const domain = value.slice(at + 1);
   return domain.includes(".") && domain.length > 2;
 }
 
-function validate(values: FormValues): FormErrors {
-  const errors: FormErrors = {};
-  if (!values.name.trim()) errors.name = "Name is required.";
-  
-  if (!values.email.trim()) {
-    errors.email = "Email is required.";
-  } else if (!isValidEmailShape(values.email.trim())) {
-    errors.email = "Enter a valid email address.";
-  }
-  
-  if (!values.subject.trim()) {
-    errors.subject = "Subject is required.";
-  }
-  
-  if (!values.message.trim()) {
-    errors.message = "Message is required.";
-  } else if (values.message.trim().length < 10) {
-    errors.message = "Message must be at least 10 characters.";
-  }
-  
-  return errors;
+function validate(v: Values): Errors {
+  const e: Errors = {};
+  if (!v.name.trim()) e.name = "Name is required.";
+  if (!v.email.trim()) e.email = "Email is required.";
+  else if (!isValidEmailShape(v.email.trim())) e.email = "Enter a valid email address.";
+  if (!v.subject.trim()) e.subject = "Subject is required.";
+  if (!v.message.trim()) e.message = "Message is required.";
+  else if (v.message.trim().length < 10) e.message = "Message must be at least 10 characters.";
+  return e;
 }
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
+const Field: React.FC<{
+  id: keyof Values;
+  label: string;
+  hint?: string;
+  error?: string;
+  children: (props: { id: string; "aria-invalid": boolean; "aria-describedby"?: string; className: string }) => React.ReactNode;
+}> = ({ id, label, hint, error, children }) => {
+  const describedBy = [hint && `${id}-hint`, error && `${id}-err`].filter(Boolean).join(" ") || undefined;
+  return (
+    <div>
+      <label htmlFor={`contact-${id}`} className="mb-2 flex items-baseline justify-between text-sm font-medium text-ink">
+        <span>
+          {label} <span className="text-err" aria-hidden="true">*</span>
+        </span>
+        <span className="font-mono text-[11px] font-normal text-ink-3">body.{id}</span>
+      </label>
+      {children({
+        id: `contact-${id}`,
+        "aria-invalid": Boolean(error),
+        "aria-describedby": describedBy,
+        className: `w-full rounded-xl border bg-surface/80 px-4 py-3 text-[15px] text-ink placeholder:text-ink-3/70 transition-colors focus:outline-none focus:ring-2 disabled:opacity-60 ${
+          error ? "border-err/70 focus:ring-err/30" : "border-line-strong focus:border-accent/60 focus:ring-accent/20"
+        }`,
+      })}
+      {hint && !error && (
+        <p id={`${id}-hint`} className="mt-1.5 text-[13px] text-ink-3">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-err`} className="mt-1.5 flex items-center gap-1.5 text-[13px] text-err">
+          <AlertCircle size={13} aria-hidden="true" /> {error}
+        </p>
+      )}
+    </div>
+  );
+};
 
 export const Contact: React.FC = () => {
-  const [values, setValues] = useState<FormValues>({ name: "", email: "", subject: "", message: "" });
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [touched, setTouched] = useState<Record<keyof FormValues, boolean>>({
-    name: false,
-    email: false,
-    subject: false,
-    message: false,
-  });
-  const [submitState, setSubmitState] = useState<SubmitState>({ phase: "idle" });
+  const reduce = useReducedMotion();
+  const [values, setValues] = useState<Values>(EMPTY);
+  const [touched, setTouched] = useState<Partial<Record<keyof Values, boolean>>>({});
+  const [errors, setErrors] = useState<Errors>({});
+  const [state, setState] = useState<Phase>({ phase: "idle" });
+  const [copied, setCopied] = useState(false);
+  const honeypot = useRef<HTMLInputElement>(null);
 
-  // RequestPacket animation coords
-  const submitBtnRef = useRef<HTMLDivElement>(null);
-  const endpointRef = useRef<HTMLDivElement>(null);
-  const [startCoords, setStartCoords] = useState({ x: 0, y: 0 });
-  const [endCoords, setEndCoords] = useState({ x: 0, y: 0 });
-  const [packetTrigger, setPacketTrigger] = useState(false);
+  const visibleErrors: Errors = Object.fromEntries(
+    Object.entries(errors).filter(([k]) => touched[k as keyof Values]),
+  ) as Errors;
 
-  // Honeypot ref — value is never read by React, just checked via form data
-  const honeypotRef = useRef<HTMLInputElement>(null);
-
-  const updateCoords = useCallback(() => {
-    if (submitBtnRef.current && endpointRef.current) {
-      const btnRect = submitBtnRef.current.getBoundingClientRect();
-      const endRect = endpointRef.current.getBoundingClientRect();
-      const parentRect =
-        submitBtnRef.current.closest(".contact-anim-root")?.getBoundingClientRect() ??
-        { left: 0, top: 0 };
-      setStartCoords({
-        x: btnRect.left - parentRect.left + btnRect.width / 2,
-        y: btnRect.top - parentRect.top + btnRect.height / 2,
-      });
-      setEndCoords({
-        x: endRect.left - parentRect.left + endRect.width / 2,
-        y: endRect.top - parentRect.top + endRect.height / 2,
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    updateCoords();
-    window.addEventListener("resize", updateCoords);
-    return () => window.removeEventListener("resize", updateCoords);
-  }, [updateCoords]);
-
-  // Field change handler
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setValues((prev) => ({ ...prev, [name]: value }));
-    if (touched[name as keyof FormValues]) {
-      // Re-validate on the fly once a field has been touched
-      setErrors(validate({ ...values, [name]: value }));
-    }
+    const next = { ...values, [name]: value };
+    setValues(next);
+    if (touched[name as keyof Values]) setErrors(validate(next));
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name } = e.target;
-    setTouched((prev) => ({ ...prev, [name]: true }));
-    setErrors(validate({ ...values, [name]: e.target.value }));
+  const onBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setTouched((t) => ({ ...t, [e.target.name]: true }));
+    setErrors(validate(values));
   };
 
-  // Submit
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Mark all touched
+    const v = validate(values);
+    setErrors(v);
     setTouched({ name: true, email: true, subject: true, message: true });
-    const validationErrors = validate(values);
-    setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) return;
+    if (Object.keys(v).length) {
+      document.getElementById(`contact-${Object.keys(v)[0]}`)?.focus();
+      return;
+    }
 
-    // Start in-flight
-    updateCoords();
-    setPacketTrigger(true);
-    setSubmitState({ phase: "inflight" });
-  };
+    setState({ phase: "inflight" });
+    const started = performance.now();
+    const minFlight = new Promise((r) => setTimeout(r, reduce ? 0 : 900));
 
-  // Called when RequestPacket animation finishes → fire the actual EmailJS client call
-  const handlePacketComplete = useCallback(async () => {
-    setPacketTrigger(false);
-
-    // Spam Honeypot check: client-side trap
-    const honeypotVal = honeypotRef.current?.value ?? "";
-    if (honeypotVal.trim()) {
-      // Silently mimic success state for bots without sending real email
-      setSubmitState({ phase: "success" });
-      setValues({ name: "", email: "", subject: "", message: "" });
-      setTouched({ name: false, email: false, subject: false, message: false });
-      setErrors({});
+    // Honeypot: bots fill hidden fields. Pretend success, send nothing.
+    if (honeypot.current?.value.trim()) {
+      await minFlight;
+      setState({ phase: "success", ms: Math.round(performance.now() - started), to: values.email });
+      setValues(EMPTY);
       return;
     }
 
     try {
-      // Await the actual promise response from the SDK helper
       await sendContactEmail({
         name: values.name.trim(),
         email: values.email.trim(),
         subject: values.subject.trim(),
         message: values.message.trim(),
       });
-
-      setSubmitState({ phase: "success" });
-      setValues({ name: "", email: "", subject: "", message: "" });
-      setTouched({ name: false, email: false, subject: false, message: false });
+      const ms = Math.round(performance.now() - started);
+      await minFlight;
+      setState({ phase: "success", ms, to: values.email.trim() });
+      setValues(EMPTY);
+      setTouched({});
       setErrors({});
     } catch (err: unknown) {
-      const errMsg = err instanceof Error ? err.message : "Failed to dispatch email via EmailJS browser SDK.";
-      setSubmitState({
-        phase: "error",
-        status: 500,
-        message: errMsg,
-      });
+      await minFlight;
+      const status = typeof err === "object" && err && "status" in err ? Number((err as { status: unknown }).status) || null : null;
+      const message =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err && "text" in err
+            ? String((err as { text: unknown }).text)
+            : "The email service did not accept the request.";
+      setState({ phase: "error", status, message });
     }
-  }, [values]);
+  };
 
-  const isInflight = submitState.phase === "inflight";
+  const inflight = state.phase === "inflight";
+  const locked = inflight || state.phase === "success";
+
+  const copyEmail = () => {
+    void navigator.clipboard?.writeText(profile.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const body = JSON.stringify(
+    {
+      name: values.name || null,
+      email: values.email || null,
+      subject: values.subject || null,
+      message: values.message ? (values.message.length > 60 ? `${values.message.slice(0, 60)}…` : values.message) : null,
+    },
+    null,
+    2,
+  );
 
   return (
-    <div className="space-y-12">
-      <Helmet>
-        <title>Contact — Sanjai L</title>
-        <meta
-          name="description"
-          content="Get in touch with Sanjai L — backend engineer. Send a message, propose a collaboration, or email directly at sanjaioff@gmail.com."
-        />
-      </Helmet>
-      
-      {/* ── Page Hero ─────────────────────────────────────────────── */}
-      <section className="bg-section-dark bg-blueprint-grid border border-border-primary rounded-xl p-8 md:p-12 relative overflow-hidden text-left">
-        <div className="absolute -top-[1px] -left-[1px] w-3 h-3 border-t-2 border-l-2 border-signature rounded-tl-xl opacity-75" />
-        <div className="absolute -top-[1px] -right-[1px] w-3 h-3 border-t-2 border-r-2 border-signature rounded-tr-xl opacity-75" />
-        <div className="absolute -bottom-[1px] -left-[1px] w-3 h-3 border-b-2 border-l-2 border-signature rounded-bl-xl opacity-75" />
-        <div className="absolute -bottom-[1px] -right-[1px] w-3 h-3 border-b-2 border-r-2 border-signature rounded-br-xl opacity-75" />
-
-        <div className="space-y-3 relative z-10">
-          <div className="flex items-center space-x-2 select-none">
-            <span className="font-mono text-[9px] font-bold text-status-mutation bg-status-mutation/5 border border-status-mutation/30 px-2 py-0.5 rounded uppercase tracking-wider">
-              POST
-            </span>
-            <span className="font-mono text-xs text-text-secondary">
-              /contact (messaging-service)
-            </span>
-          </div>
-          <h1 className="font-mono text-xl md:text-3xl font-bold tracking-tight text-text-primary uppercase leading-tight">
-            Establish Connection
-          </h1>
-          <p className="text-text-secondary text-sm leading-relaxed max-w-xl">
-            Send a message, propose a collaboration, or just say hello. Every
-            submission triggers a real POST request to EmailJS — no simulation here.
-          </p>
-          {/* Always-visible mailto fallback */}
+    <>
+      <Seo
+        title="Contact — Sanjai L"
+        description="Get in touch with Sanjai L — backend engineer open to full-time roles. Send a message or email sanjaioff@gmail.com."
+        path="/contact"
+      />
+      <PageHeader
+        method="POST"
+        path="/contact"
+        service="messaging-service"
+        title={
+          <>
+            Let's open a connection.
+          </>
+        }
+        lede={`${profile.status} Recruiters, engineers, collaborators — this form sends a real request straight to my inbox. No simulation on this page.`}
+      >
+        <div className="mt-8 flex flex-wrap gap-3">
           <a
-            href="mailto:sanjaioff@gmail.com"
-            title="Send a direct email to sanjaioff@gmail.com"
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-status-info hover:underline select-none"
+            href={`mailto:${profile.email}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface-2/80 px-4 text-sm text-ink hover:border-accent/50"
           >
-            <Mail className="w-3.5 h-3.5" />
-            sanjaioff@gmail.com
-            <ExternalLink className="w-3 h-3 opacity-60" />
+            <Mail size={16} aria-hidden="true" /> {profile.email}
+          </a>
+          <button
+            type="button"
+            onClick={copyEmail}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-ink-3 hover:bg-surface-3 hover:text-ink"
+            aria-live="polite"
+          >
+            <Copy size={15} aria-hidden="true" /> {copied ? "Copied" : "Copy"}
+          </button>
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            className="grid h-11 w-11 place-items-center rounded-xl text-ink-3 hover:bg-surface-3 hover:text-ink"
+          >
+            <GithubIcon size={18} />
+          </a>
+          <a
+            href={profile.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            className="grid h-11 w-11 place-items-center rounded-xl text-ink-3 hover:bg-surface-3 hover:text-ink"
+          >
+            <LinkedinIcon size={18} />
           </a>
         </div>
-      </section>
+      </PageHeader>
 
-      {/* ── Form + Animation area ──────────────────────────────────── */}
-      <section className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-        {/* Form column */}
-        <div className="lg:col-span-3">
-          <SectionHeader title="Message Payload" eyebrow="POST /contact" />
-
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            aria-label="Contact form"
-            className="mt-6 space-y-5"
-          >
-            {/* Honeypot — off-screen, never display:none (bots skip that) */}
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                left: "-9999px",
-                top: "-9999px",
-                opacity: 0,
-                tabIndex: -1,
-                pointerEvents: "none",
-              } as React.CSSProperties}
-            >
+      <Container className="grid gap-10 py-16 md:py-24 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
+        <Reveal>
+          <form onSubmit={onSubmit} noValidate aria-label="Contact form" className="panel space-y-6 p-6 md:p-8">
+            {/* Honeypot — off-screen, not display:none */}
+            <div aria-hidden="true" className="pointer-events-none absolute -left-[9999px] top-0 opacity-0">
               <label htmlFor="contact_url">Website</label>
-              <input
-                ref={honeypotRef}
-                id="contact_url"
-                name="_hp"
-                type="text"
-                autoComplete="off"
-                tabIndex={-1}
-              />
+              <input ref={honeypot} id="contact_url" name="_hp" type="text" autoComplete="off" tabIndex={-1} />
             </div>
 
-            {/* Name */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="contact_name"
-                className="block font-mono text-[10px] uppercase tracking-wider text-text-muted"
-              >
-                Name <span className="text-status-error">*</span>
-              </label>
-              <input
-                id="contact_name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                required
-                value={values.name}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                disabled={isInflight || submitState.phase === "success"}
-                aria-describedby={errors.name ? "err_name" : undefined}
-                aria-invalid={touched.name && !!errors.name}
-                className={`w-full bg-bg-secondary/40 border rounded px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 transition-colors disabled:opacity-50 ${
-                  touched.name && errors.name
-                    ? "border-status-error focus:ring-status-error"
-                    : "border-border-primary focus:ring-status-info focus:border-status-info"
-                }`}
-                placeholder="Sanjai L"
-              />
-              {touched.name && errors.name && (
-                <p id="err_name" role="alert" className="font-mono text-[10px] text-status-error">
-                  {errors.name}
-                </p>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field id="name" label="Name" error={visibleErrors.name}>
+                {(p) => (
+                  <input {...p} name="name" type="text" autoComplete="name" value={values.name} onChange={onChange} onBlur={onBlur} disabled={locked} placeholder="Your name" />
+                )}
+              </Field>
+              <Field id="email" label="Email" error={visibleErrors.email}>
+                {(p) => (
+                  <input
+                    {...p}
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={values.email}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    disabled={locked}
+                    placeholder="you@company.com"
+                  />
+                )}
+              </Field>
+            </div>
+            <Field id="subject" label="Subject" error={visibleErrors.subject}>
+              {(p) => (
+                <input {...p} name="subject" type="text" value={values.subject} onChange={onChange} onBlur={onBlur} disabled={locked} placeholder="Backend role / collaboration" />
               )}
-            </div>
-
-            {/* Email */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="contact_email"
-                className="block font-mono text-[10px] uppercase tracking-wider text-text-muted"
-              >
-                Email <span className="text-status-error">*</span>
-              </label>
-              <input
-                id="contact_email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={values.email}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                disabled={isInflight || submitState.phase === "success"}
-                aria-describedby={errors.email ? "err_email" : undefined}
-                aria-invalid={touched.email && !!errors.email}
-                className={`w-full bg-bg-secondary/40 border rounded px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 transition-colors disabled:opacity-50 ${
-                  touched.email && errors.email
-                    ? "border-status-error focus:ring-status-error"
-                    : "border-border-primary focus:ring-status-info focus:border-status-info"
-                }`}
-                placeholder="hello@example.com"
-              />
-              {touched.email && errors.email && (
-                <p id="err_email" role="alert" className="font-mono text-[10px] text-status-error">
-                  {errors.email}
-                </p>
+            </Field>
+            <Field id="message" label="Message" hint="At least 10 characters." error={visibleErrors.message}>
+              {(p) => (
+                <textarea
+                  {...p}
+                  name="message"
+                  rows={6}
+                  value={values.message}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  disabled={locked}
+                  placeholder="What are you building, and where could I help?"
+                  className={`${p.className} resize-y`}
+                />
               )}
-            </div>
+            </Field>
 
-            {/* Subject */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="contact_subject"
-                className="block font-mono text-[10px] uppercase tracking-wider text-text-muted"
-              >
-                Subject <span className="text-status-error">*</span>
-              </label>
-              <input
-                id="contact_subject"
-                name="subject"
-                type="text"
-                required
-                value={values.subject}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                disabled={isInflight || submitState.phase === "success"}
-                aria-describedby={errors.subject ? "err_subject" : undefined}
-                aria-invalid={touched.subject && !!errors.subject}
-                className={`w-full bg-bg-secondary/40 border rounded px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 transition-colors disabled:opacity-50 ${
-                  touched.subject && errors.subject
-                    ? "border-status-error focus:ring-status-error"
-                    : "border-border-primary focus:ring-status-info focus:border-status-info"
-                }`}
-                placeholder="Collaboration / Job Opportunity"
-              />
-              {touched.subject && errors.subject && (
-                <p id="err_subject" role="alert" className="font-mono text-[10px] text-status-error">
-                  {errors.subject}
-                </p>
-              )}
-            </div>
-
-            {/* Message */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="contact_message"
-                className="block font-mono text-[10px] uppercase tracking-wider text-text-muted"
-              >
-                Message <span className="text-status-error">*</span>
-              </label>
-              <textarea
-                id="contact_message"
-                name="message"
-                rows={6}
-                required
-                value={values.message}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                disabled={isInflight || submitState.phase === "success"}
-                aria-describedby={errors.message ? "err_message" : undefined}
-                aria-invalid={touched.message && !!errors.message}
-                className={`w-full bg-bg-secondary/40 border rounded px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 transition-colors resize-none disabled:opacity-50 ${
-                  touched.message && errors.message
-                    ? "border-status-error focus:ring-status-error"
-                    : "border-border-primary focus:ring-status-info focus:border-status-info"
-                }`}
-                placeholder="Your message here…"
-              />
-              {touched.message && errors.message && (
-                <p id="err_message" role="alert" className="font-mono text-[10px] text-status-error">
-                  {errors.message}
-                </p>
-              )}
-            </div>
-
-            {/* Submit row */}
-            <div className="flex items-center gap-4 pt-1">
-              <Button
-                type="submit"
-                variant="primary"
-                isLoading={isInflight}
-                disabled={isInflight || submitState.phase === "success"}
-                icon={Send}
-                aria-label="Send message"
-              >
-                {isInflight ? "Dispatching…" : "Send Message"}
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <Button type="submit" variant="primary" disabled={locked} icon={inflight ? undefined : Send} className="min-w-44">
+                {inflight && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                {inflight ? "Sending…" : "Send message"}
               </Button>
-
-              {/* Mailto always visible as fallback */}
-              <a
-                href="mailto:sanjaioff@gmail.com"
-                title="Send a direct email — works even without JavaScript"
-                className="font-mono text-[10px] text-text-muted hover:text-status-info transition-colors underline underline-offset-2"
-              >
+              <a href={`mailto:${profile.email}`} className="text-sm text-ink-3 underline underline-offset-4 hover:text-accent">
                 or email directly
               </a>
             </div>
-          </form>
 
-          {/* ── Submission feedback ── */}
-          <div aria-live="polite" aria-atomic="true" className="mt-0">
-            {submitState.phase === "success" && (
-              <div
-                role="status"
-                className="mt-6 flex items-start gap-3 bg-status-success/5 border border-status-success/30 rounded-lg p-4 text-left"
-              >
-                <CheckCircle className="w-4 h-4 text-status-success shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <p className="font-mono text-xs font-bold text-status-success uppercase">
-                    200 OK — Message Delivered
-                  </p>
-                  <p className="font-mono text-[10px] text-text-muted mt-0.5 leading-relaxed">
-                    Your message was sent successfully. I'll reply to{" "}
-                    <span className="text-text-secondary">{values.email || "your email"}</span> as soon
-                    as I can.
-                  </p>
-                  <button
-                    onClick={() => setSubmitState({ phase: "idle" })}
-                    className="mt-2 font-mono text-[10px] text-status-info hover:underline focus:outline-none"
-                  >
-                    Send another message
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {submitState.phase === "error" && (
-              <div
-                role="alert"
-                className="mt-6 flex items-start gap-3 bg-status-error/5 border border-status-error/30 rounded-lg p-4 text-left"
-              >
-                <AlertCircle className="w-4 h-4 text-status-error shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <p className="font-mono text-xs font-bold text-status-error uppercase">
-                    {submitState.status > 0 ? `${submitState.status}` : "Error"} —{" "}
-                    Message Not Delivered
-                  </p>
-                  <p className="font-mono text-[10px] text-text-muted mt-0.5 leading-relaxed">
-                    {submitState.message}
-                  </p>
-                  <p className="font-mono text-[10px] text-text-muted mt-1">
-                    Try again, or email directly at{" "}
-                    <a
-                      href="mailto:sanjaioff@gmail.com"
-                      className="text-status-info hover:underline"
-                    >
-                      sanjaioff@gmail.com
-                    </a>
-                    .
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Animation + metadata column */}
-        <div className="lg:col-span-2 space-y-6">
-          <SectionHeader title="Request Trace" eyebrow="LIVE PACKET" />
-
-          {/* Animated POST packet visual */}
-          <div className="contact-anim-root border border-border-primary rounded-xl bg-card-bg p-6 relative overflow-hidden min-h-[200px] flex flex-col justify-between">
-            <div className="absolute -top-[1px] -left-[1px] w-3 h-3 border-t-2 border-l-2 border-signature rounded-tl-xl opacity-75" />
-            <div className="absolute -top-[1px] -right-[1px] w-3 h-3 border-t-2 border-r-2 border-signature rounded-tr-xl opacity-75" />
-            <div className="absolute -bottom-[1px] -left-[1px] w-3 h-3 border-b-2 border-l-2 border-signature rounded-bl-xl opacity-75" />
-            <div className="absolute -bottom-[1px] -right-[1px] w-3 h-3 border-b-2 border-r-2 border-signature rounded-br-xl opacity-75" />
-
-            {/* Source node */}
-            <div
-              ref={submitBtnRef}
-              className="self-start font-mono text-[10px] bg-card-bg border border-border-primary px-3 py-2 rounded uppercase select-none"
-            >
-              Client Origin
-            </div>
-
-            {/* Status label in middle */}
-            <div className="self-center text-center space-y-1 select-none">
-              <span className="font-mono text-[9px] text-signature uppercase tracking-widest">
-                [emailjs.send()]
-              </span>
-              <div
-                className={`font-mono text-[10px] font-bold uppercase ${
-                  submitState.phase === "success"
-                    ? "text-status-success"
-                    : submitState.phase === "error"
-                    ? "text-status-error"
-                    : submitState.phase === "inflight"
-                    ? "text-status-info animate-pulse"
-                    : "text-text-muted"
-                }`}
-              >
-                {submitState.phase === "idle" && "AWAITING PAYLOAD"}
-                {submitState.phase === "inflight" && "DISPATCHING…"}
-                {submitState.phase === "success" && "200 OK"}
-                {submitState.phase === "error" && "ERROR"}
-              </div>
-            </div>
-
-            {/* Destination node */}
-            <div
-              ref={endpointRef}
-              className="self-end font-mono text-[10px] bg-card-bg border border-border-primary px-3 py-2 rounded uppercase select-none"
-            >
-              EmailJS Service
-            </div>
-
-            {/* The packet animation */}
-            {packetTrigger && (
-              <RequestPacket
-                startCoords={startCoords}
-                endCoords={endCoords}
-                trigger={packetTrigger}
-                onComplete={handlePacketComplete}
-                color={
-                  submitState.phase === "success"
-                    ? "bg-status-success"
-                    : "bg-status-mutation"
-                }
-                duration={0.8}
-              />
-            )}
-          </div>
-
-          {/* Request metadata */}
-          <div className="border border-border-primary rounded-xl bg-card-bg p-5 font-mono text-[10px] relative text-left">
-            <div className="absolute -top-[1px] -left-[1px] w-3 h-3 border-t-2 border-l-2 border-signature rounded-tl-xl opacity-75" />
-            <div className="absolute -top-[1px] -right-[1px] w-3 h-3 border-t-2 border-r-2 border-signature rounded-tr-xl opacity-75" />
-            <div className="absolute -bottom-[1px] -left-[1px] w-3 h-3 border-b-2 border-l-2 border-signature rounded-bl-xl opacity-75" />
-            <div className="absolute -bottom-[1px] -right-[1px] w-3 h-3 border-b-2 border-r-2 border-signature rounded-br-xl opacity-75" />
-            
-            <div className="space-y-3">
-              <span className="text-signature uppercase tracking-widest block text-[9px]">
-                [request-headers]
-              </span>
-              <div className="space-y-2 text-text-muted">
-                {[
-                  ["method", "SDK.send"],
-                  ["endpoint", "EmailJS API"],
-                  ["content-type", "application/json"],
-                  ["x-transport", "EmailJS Browser Client"],
-                  ["x-email-provider", "EmailJS Service"],
-                  ["x-honeypot", "_hp (client trap)"],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-2">
-                    <span>{k}:</span>
-                    <span className="text-text-secondary text-right">{v}</span>
+            <div aria-live="polite">
+              {state.phase === "success" && (
+                <div role="status" className="flex items-start gap-3 rounded-xl border border-ok/30 bg-ok/[0.07] p-4">
+                  <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-ok" aria-hidden="true" />
+                  <div>
+                    <p className="font-medium text-ink">Message delivered.</p>
+                    <p className="mt-0.5 text-sm text-ink-2">
+                      Thanks — I'll reply to <span className="text-ink">{state.to || "your email"}</span> as soon as I can.
+                    </p>
+                    <button type="button" onClick={() => setState({ phase: "idle" })} className="mt-2 text-sm text-accent hover:underline">
+                      Send another message
+                    </button>
                   </div>
-                ))}
-              </div>
-              <p className="text-text-muted text-[9px] border-t border-border-primary/40 pt-2 leading-relaxed">
-                Translation: this form connects directly to the EmailJS SDK client-side. The public keys and routing configuration are loaded securely from build environment variables to forward your payload directly to my inbox, protecting against spam with a client-side honeypot trap.
-              </p>
+                </div>
+              )}
+              {state.phase === "error" && (
+                <div role="alert" className="flex items-start gap-3 rounded-xl border border-err/30 bg-err/[0.07] p-4">
+                  <AlertCircle size={18} className="mt-0.5 shrink-0 text-err" aria-hidden="true" />
+                  <div>
+                    <p className="font-medium text-ink">Message not delivered{state.status ? ` (${state.status})` : ""}.</p>
+                    <p className="mt-0.5 text-sm text-ink-2">{state.message}</p>
+                    <p className="mt-1 text-sm text-ink-3">
+                      Please try again, or email{" "}
+                      <a href={`mailto:${profile.email}`} className="text-accent hover:underline">
+                        {profile.email}
+                      </a>
+                      .
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        </div>
-      </section>
-    </div>
+          </form>
+        </Reveal>
+
+        {/* Live request inspector */}
+        <Reveal delay={0.08}>
+          <aside aria-label="Request inspector" className="panel corners sticky top-24 overflow-hidden">
+            <div className="flex items-center justify-between border-b border-line px-5 py-3 font-mono text-[11px] text-ink-3">
+              <span>request inspector</span>
+              <span className={state.phase === "error" ? "text-err" : state.phase === "success" ? "text-ok" : inflight ? "text-warn" : ""}>
+                {state.phase === "idle" && "● idle"}
+                {inflight && "● in flight"}
+                {state.phase === "success" && "● 200 OK"}
+                {state.phase === "error" && "● failed"}
+              </span>
+            </div>
+
+            {/* Track */}
+            <div className="relative border-b border-line px-5 py-6">
+              <div className="flex items-center justify-between font-mono text-[11px]">
+                <span className="rounded-lg border border-line-strong bg-surface-3 px-2.5 py-1.5 text-ink-2">browser</span>
+                <span className="rounded-lg border border-line-strong bg-surface-3 px-2.5 py-1.5 text-ink-2">emailjs → inbox</span>
+              </div>
+              <div className="absolute left-[92px] right-[132px] top-1/2 h-px bg-line-strong" aria-hidden="true">
+                {inflight && !reduce && (
+                  <motion.span
+                    className="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-mutation shadow-[0_0_12px_var(--color-mutation)]"
+                    initial={{ left: "0%" }}
+                    animate={{ left: ["0%", "100%"] }}
+                    transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                )}
+                {state.phase === "success" && <span className="absolute inset-0 bg-ok" />}
+                {state.phase === "error" && <span className="absolute inset-0 bg-err" />}
+              </div>
+            </div>
+
+            <pre className="m-0 overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed">
+              <code>
+                <span className="text-mutation">POST</span> <span className="text-ink">/contact</span> <span className="text-ink-3">HTTP/1.1</span>
+                {"\n"}
+                <span className="text-info">content-type</span>
+                <span className="text-ink-3">: application/json</span>
+                {"\n"}
+                <span className="text-info">x-transport</span>
+                <span className="text-ink-3">: EmailJS browser SDK</span>
+                {"\n"}
+                <span className="text-info">x-spam-guard</span>
+                <span className="text-ink-3">: honeypot</span>
+                {"\n\n"}
+                <span className="text-ink-2">{body}</span>
+                {state.phase === "success" && (
+                  <>
+                    {"\n\n"}
+                    <span className="text-ok">HTTP/1.1 200 OK</span>
+                    <span className="text-ink-3"> · {state.ms} ms (measured)</span>
+                  </>
+                )}
+                {state.phase === "error" && (
+                  <>
+                    {"\n\n"}
+                    <span className="text-err">HTTP/1.1 {state.status ?? "ERR"}</span>
+                    <span className="text-ink-3"> · request rejected</span>
+                  </>
+                )}
+              </code>
+            </pre>
+            <p className="border-t border-line px-5 py-4 text-[13px] leading-relaxed text-ink-3">
+              This is the only real network call on the site. The latency shown after sending is measured in your browser, not simulated.
+            </p>
+          </aside>
+        </Reveal>
+      </Container>
+    </>
   );
 };

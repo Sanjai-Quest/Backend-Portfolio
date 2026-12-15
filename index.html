@@ -3,35 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
 
-    <!-- Font preconnect (eliminates render-blocking DNS + TLS handshake) -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    />
+    <link rel="preload" as="image" href="/img/profile.webp" type="image/webp" />
 
-    <!-- Default title and meta description (overridden per-route via react-helmet-async) -->
-    <title>Sanjai L — Backend Engineer Portfolio</title>
+    <title>Sanjai L — Backend Engineer</title>
     <meta
       name="description"
-      content="Portfolio of Sanjai L — backend engineer specialising in distributed systems, event-driven architecture, microservices and system design. Projects: PlanWizz, DevSecWatch, TriNetra AI, DunesDay."
+      content="Sanjai L — backend engineer (Java, Spring Boot) building distributed systems, event-driven pipelines and microservices. Projects: DevSecWatch, TriNetra AI, PlanWizz, DunesDay, CineScope."
     />
-
-    <!-- Open Graph fallback (overridden per-route) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sanjai L — Backend Runtime" />
-    <meta property="og:title" content="Sanjai L — Backend Engineer Portfolio" />
+    <meta property="og:title" content="Sanjai L — Backend Engineer" />
     <meta
       property="og:description"
-      content="Portfolio of Sanjai L — backend engineer specialising in distributed systems, event-driven architecture and microservices."
+      content="Backend engineer building distributed systems, event pipelines and microservices with Java and Spring Boot."
     />
-
-    <!-- Theme colour for browser chrome -->
-    <meta name="theme-color" content="#0B0F1A" />
+    <meta property="og:image" content="https://sanjai-portfolio-two.vercel.app/img/profile.webp" />
+    <meta name="theme-color" content="#090d0a" />
   </head>
   <body>
+    <noscript>
+      <p style="font-family: sans-serif; color: #eef3ea; background: #090d0a; padding: 2rem">
+        Sanjai L — Backend Engineer. Email: sanjaioff@gmail.com · GitHub: github.com/Sanjai-Quest ·
+        <a href="/resume.pdf" style="color: #b7d18d">Résumé (PDF)</a>
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>

@@ -1,251 +1,318 @@
-import React, { useMemo } from "react";
-import { Helmet } from "react-helmet-async";
-import { InfoCard } from "../components/InfoCard";
-import { SectionHeader } from "../components/SectionHeader";
-import { Timeline } from "../components/Timeline";
-import type { TimelineItem } from "../components/Timeline";
-import { TechBadge } from "../components/TechBadge";
-import { BookOpen, ShieldAlert } from "lucide-react";
+import React, { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Award, Expand, GraduationCap, Info, Quote } from "lucide-react";
+import { education, engineeringFocus, experience, glossary, milestones, profile, toolbox } from "../data/content";
+import { Seo } from "../components/Seo";
+import { Lightbox } from "../components/Lightbox";
+import { ButtonLink, Chip, Container, MethodBadge, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
 
 export const About: React.FC = () => {
-  // Timeline milestones representing developer journey
-  const milestones: TimelineItem[] = useMemo(
-    () => [
-      {
-        date: "JANUARY 2026",
-        title: "DevSecWatch Integration",
-        subtitle: "Distributed Vulnerability Analyzer",
-        description:
-          "Built a vulnerability scanning pipeline using microservices and background job brokers to perform code analytics asynchronously. Integrated AI explaining agents for reporting threat levels.",
-        tech: ["RabbitMQ", "Semgrep", "Redis Caching", "Spring Security", "Docker"],
-      },
-      {
-        date: "DECEMBER 2025",
-        title: "PlanWizz Engine Design",
-        subtitle: "Constraint Satisfaction Problem",
-        description:
-          "Engineered a constraint-based scheduling processor that parses complex raw enrollment PDFs and automatically compiles conflict-free course combinations. Solved high-dimensional schedule optimization.",
-        tech: ["Spring Boot", "CSP Algorithms", "PDF Parsing", "React"],
-      },
-      {
-        date: "MARCH 2026",
-        title: "TriNetra AI",
-        subtitle: "Hackathon Winner — Return-Fraud Detection",
-        description: "Built a multi-signal fraud detection platform for return/refund claims — a six-detector fraud engine (image forensics + behavioral signals), graph-based ring detection with NetworkX, and a DPDPA-compliant consent/audit layer, all fed through a Kafka event backbone. Won 2nd place at Saveetha Engineering College's HackHustle 2.0.",
-        tech: ["Kafka", "FastAPI", "NetworkX", "Celery", "DPDPA Compliance"],
-        image: "/bio/trinetra-winner.jpg",
-        imageAlt: "Sanjai holding the 2nd place runner-up certificate at Saveetha Engineering College's HackHustle 2.0 Hackathon",
-      },
-      {
-        date: "SEPTEMBER 2026",
-        title: "Drestein prompt.sprint.launch",
-        subtitle: "Drestein 2026 · Best Event — prompt.sprint.launch",
-        description:
-          "Organized and led an AI-assisted product-building event where participants transformed a problem statement into a working web/app solution within a 4-hour sprint. Coordinated PRD, TRD, BRD, UI/UX, and customer-document workflows while managing the event execution and participant experience.",
-        image: "/self_pic_1.jfif",
-        imageAlt: "Sanjai holding the Best Event Trophy for Drestein prompt.sprint.launch",
-        award: {
-          badge: "AWARD",
-          title: "Best Event — prompt.sprint.launch",
-          department: "Saveetha Engineering College",
-          event: "Drestein 2026",
-        },
-        tech: [
-          "AI-Assisted Development",
-          "Product Design",
-          "Event Coordination",
-          "PRD/TRD/BRD",
-          "UI/UX",
-        ],
-      },
-      {
-        date: "2026",
-        title: "Full-Time Placement",
-        subtitle: "In Progress",
-        description: "Actively interviewing for full-time backend engineering roles. Outcome pending — nothing confirmed yet.",
-      },
-    ],
-    []
-  );
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
+  const close = useCallback(() => setLightbox(null), []);
 
   return (
-    <div className="space-y-12">
-      <Helmet>
-        <title>About — Sanjai L</title>
-        <meta
-          name="description"
-          content="About Sanjai L: backend engineer focused on distributed systems, Java, Spring Boot, microservices and event-driven architecture. Engineering timeline, skills, and technology stack."
-        />
-      </Helmet>
-      {/* 1. Header Hero with Blueprint Grid */}
-      <section className="bg-section-dark bg-blueprint-grid border border-border-primary rounded-xl p-8 md:p-12 relative overflow-hidden text-left">
-        <div className="absolute -top-[1px] -left-[1px] w-3 h-3 border-t-2 border-l-2 border-signature rounded-tl-xl opacity-75"></div>
-        <div className="absolute -top-[1px] -right-[1px] w-3 h-3 border-t-2 border-r-2 border-signature rounded-tr-xl opacity-75"></div>
-        <div className="absolute -bottom-[1px] -left-[1px] w-3 h-3 border-b-2 border-l-2 border-signature rounded-bl-xl opacity-75"></div>
-        <div className="absolute -bottom-[1px] -right-[1px] w-3 h-3 border-b-2 border-r-2 border-signature rounded-br-xl opacity-75"></div>
-        
-        <div className="space-y-3 z-10 relative">
-          <div className="flex items-center space-x-2 select-none">
-            <span className="font-mono text-[9px] font-bold text-status-info bg-status-info/5 border border-status-info/30 px-2 py-0.5 rounded uppercase tracking-wider">
-              200 OK
-            </span>
-            <span className="font-mono text-xs text-text-secondary">
-              GET /about (identity_resolution)
-            </span>
-          </div>
-          <h1 className="font-mono text-xl md:text-3xl font-bold tracking-tight text-text-primary uppercase">
-            Identity Service — Metadata
-          </h1>
-          <p className="text-text-muted text-xs font-mono max-w-xl">
-            RESOLVING SYSTEM OWNER INFORMATION: SANJAI L
-          </p>
-        </div>
-      </section>
+    <>
+      <Seo
+        title="About — Sanjai L"
+        description="About Sanjai L: final-year at Saveetha Engineering College (CGPA 8.16), backend engineering intern at Retech Solutions, HackHustle 2.0 runner-up and Drestein 2026 Best Event lead."
+        path="/about"
+      />
 
-      {/* 2. Main Bio and Skills Grid */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        {/* Biography Milestones - Left/Center Column */}
-        <div className="lg:col-span-2 space-y-6">
-          <SectionHeader title="Biographical Milestones" eyebrow="GET /bio" />
-          <div className="bg-card-bg border border-border-primary rounded-xl p-6">
-            <Timeline items={milestones} layout="vertical" />
-          </div>
-        </div>
-
-        {/* Technical Interests - Right Column */}
-        <div className="space-y-6">
-          <SectionHeader title="System Capabilities" eyebrow="GET /capabilities" />
-          <InfoCard title="Primary Interests" icon={BookOpen}>
-            <div className="space-y-4">
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Hi, I'm Sanjai L, a Java Backend Developer passionate about building production-inspired backend systems.
-              </p>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                I enjoy designing software that is simple for users but thoughtfully engineered behind the scenes.
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-2">
-                <TechBadge name="Java" />
-                <TechBadge name="Spring Boot" />
-                <TechBadge name="Distributed Systems" />
-                <TechBadge name="Event-Driven Architecture" />
-                <TechBadge name="Microservices" />
-                <TechBadge name="Caching" />
-                <TechBadge name="Messaging Systems" />
-                <TechBadge name="REST APIs" />
-                <TechBadge name="PostgreSQL" />
-                <TechBadge name="Redis" />
-              </div>
-              <p className="text-[11px] font-mono text-signature leading-relaxed italic border-t border-border-primary/40 pt-3 mt-2">
-                "I believe understanding a technology is valuable. Building with it proves understanding. I don't stop after understanding a concept — I build it."
-              </p>
+      {/* Identity header */}
+      <header className="relative overflow-hidden border-b border-line">
+        <div className="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true" />
+        <Container className="relative grid items-center gap-12 pb-16 pt-16 md:pt-24 lg:grid-cols-[1.4fr_1fr] lg:pb-24">
+          <Reveal>
+            <div className="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-ink-3">
+              <span className="rounded-md bg-ok/10 px-1.5 py-0.5 font-semibold text-ok ring-1 ring-inset ring-ok/25">200 OK</span>
+              <MethodBadge method="GET" />
+              <span className="text-ink-2">/about</span>
+              <span aria-hidden="true">→</span>
+              <span>identity-service</span>
             </div>
-          </InfoCard>
-        </div>
-      </section>
-
-      {/* 3. Professional Experience */}
-      <section className="space-y-6">
-        <SectionHeader title="Professional Experience" eyebrow="GET /experience" />
-        <div className="border border-border-primary rounded-xl p-6 bg-card-bg relative">
-          <div className="absolute -top-[1px] -left-[1px] w-3 h-3 border-t-2 border-l-2 border-signature rounded-tl-xl opacity-75"></div>
-          <div className="absolute -top-[1px] -right-[1px] w-3 h-3 border-t-2 border-r-2 border-signature rounded-tr-xl opacity-75"></div>
-          <div className="absolute -bottom-[1px] -left-[1px] w-3 h-3 border-b-2 border-l-2 border-signature rounded-bl-xl opacity-75"></div>
-          <div className="absolute -bottom-[1px] -right-[1px] w-3 h-3 border-b-2 border-r-2 border-signature rounded-br-xl opacity-75"></div>
-
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-border-primary/40 pb-4 mb-4">
-            <div className="text-left">
-              <h3 className="font-mono text-sm font-bold text-text-primary uppercase tracking-wide">
-                Retech Solutions Pvt. Ltd. — Software Engineering Intern
-              </h3>
-              <p className="text-xs text-text-muted font-mono mt-0.5">
-                Dec 2024 – Jan 2025 · Remote, India
-              </p>
+            <h1 className="font-display text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.005em] text-ink sm:text-6xl">
+              I don't stop after understanding a concept — <span className="text-accent">I build it.</span>
+            </h1>
+            <div className="mt-8 max-w-2xl space-y-4 text-lg leading-relaxed text-ink-2">
+              {profile.bio.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
             </div>
-            <div className="flex flex-wrap gap-1 mt-2 md:mt-0">
-              <TechBadge name="Java" />
-              <TechBadge name="Spring Boot" />
-              <TechBadge name="Redis" />
-              <TechBadge name="JUnit 5" />
-              <TechBadge name="REST APIs" />
+            <div className="mt-8">
+              <StatusPill>{profile.status}</StatusPill>
             </div>
-          </div>
+          </Reveal>
 
-          <ul className="text-xs text-text-secondary space-y-3 list-disc list-inside pl-1 text-left leading-relaxed">
-            <li>
-              Delivered a Java REST API feature independently on a live production SaaS platform, collaborating cross-functionally with senior engineers across the full Agile lifecycle to ensure on-time delivery.
-            </li>
-            <li>
-              Optimized API response time by 38% by architecting and implementing a Redis caching layer, owned end-to-end from design through deployment (the cache hit/miss simulation on this site's <a href="/architecture" className="text-signature hover:underline">Architecture</a> page is inspired by this real latency improvement).
-            </li>
-            <li>
-              Sustained unit test coverage above 85% using JUnit 5 and diagnosed/resolved 3 production defects, applying peer code review feedback to harden bug-free release quality.
-            </li>
-          </ul>
-        </div>
-      </section>
+          <Reveal delay={0.1}>
+            <div className="panel corners mx-auto max-w-sm overflow-hidden">
+              <img src={profile.photo} alt={`Portrait of ${profile.name}`} width={720} height={1080} className="aspect-[4/4.2] w-full object-cover object-top" />
+              <dl className="divide-y divide-line font-mono text-[12.5px]">
+                {[
+                  ["owner", profile.name],
+                  ["role", profile.role],
+                  ["college", education.college],
+                  ["status", `${education.year} · CGPA ${education.cgpa}`],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 px-4 py-2.5">
+                    <dt className="text-ink-3">{k}</dt>
+                    <dd className="text-right text-ink">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </Reveal>
+        </Container>
+      </header>
 
-      {/* 4. Mandatory Construction Disclosure */}
-      <section className="space-y-6">
-        <SectionHeader title="How This Site Is Actually Built" eyebrow="GET /architecture_disclosure" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2">
-            <InfoCard title="Architecture Transparency Statement" icon={ShieldAlert}>
-              <div className="space-y-3 text-xs text-text-secondary leading-relaxed">
-                <p>
-                  <strong>Frontend Stack:</strong> React, TypeScript, Vite, Tailwind CSS, Framer Motion, React Router.
-                </p>
-                <p>
-                  There is <strong>no real backend service</strong> behind this site. Caching, event publishing, and queue processing are represented visually — through animation and simulated data — to teach the concepts, not to run real infrastructure for a portfolio page. The one genuinely real server-side call on the whole site is the contact form.
-                </p>
-                <p>
-                  If you want to see these concepts running for real, that's what DevSecWatch (Redis, RabbitMQ, PostgreSQL, Spring Boot microservices) and the task-queue / saga-detector projects are for.
-                </p>
-              </div>
-            </InfoCard>
-          </div>
-
-          {/* Jargon Translation Glossaries */}
-          <div>
-            <InfoCard title="Jargon Translations" icon={BookOpen}>
-              <div className="space-y-3 text-[11px] font-mono leading-relaxed">
-                <div>
-                  <span className="text-status-info font-bold">CSP:</span>
-                  <p className="text-text-muted mt-0.5">
-                    Constraint Satisfaction Problem. A mathematical puzzle where variables must follow strict rules (e.g. generating schedules with zero overlaps).
-                  </p>
-                </div>
-                <div className="border-t border-border-primary/40 pt-2">
-                  <span className="text-status-async font-bold">Asynchronous Processing:</span>
-                  <p className="text-text-muted mt-0.5">
-                    Running tasks in the background so the system responds immediately, without making users wait for completion.
-                  </p>
-                </div>
-                <div className="border-t border-border-primary/40 pt-2">
-                  <span className="text-status-mutation font-bold">Distributed Systems:</span>
-                  <p className="text-text-muted mt-0.5">
-                    Multiple backend nodes communicating over networking calls to operate as a single, coordinated system.
-                  </p>
+      {/* Experience */}
+      <section id="experience" aria-labelledby="exp-h" className="py-24 md:py-28">
+        <Container>
+          <Reveal>
+            <SectionHeading id="exp-h" path="/experience" title="Professional experience" />
+          </Reveal>
+          <Reveal>
+            <article className="panel corners grid gap-10 p-6 md:p-10 lg:grid-cols-[280px_1fr]">
+              <div>
+                <p className="font-mono text-xs text-ink-3">{experience.period}</p>
+                <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.005em] text-ink">{experience.role}</h3>
+                <p className="mt-1 text-accent">{experience.company}</p>
+                <p className="mt-1 text-sm text-ink-3">{experience.location}</p>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {experience.tech.map((t) => (
+                    <Chip key={t}>{t}</Chip>
+                  ))}
                 </div>
               </div>
-            </InfoCard>
-          </div>
-        </div>
+              <div>
+                <ul className="space-y-5">
+                  {experience.bullets.map((b) => (
+                    <li key={b} className="flex gap-4 text-[16px] leading-relaxed text-ink-2">
+                      <span aria-hidden="true" className="mt-3 h-1 w-3 shrink-0 rounded-full bg-accent/70" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  to="/architecture#cache"
+                  className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm text-ink-2 transition-colors hover:border-accent/50 hover:text-accent"
+                >
+                  The lab's cache hit/miss simulation is inspired by this latency win
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+          </Reveal>
+        </Container>
       </section>
 
-      {/* 5. Personal Mission Closing Quote */}
-      <section className="bg-blueprint-grid border border-border-primary rounded-xl p-8 text-center relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-signature rounded-tl-[3px] opacity-75"></div>
-        <div className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-signature rounded-br-[3px] opacity-75"></div>
-        
-        <div className="max-w-2xl mx-auto space-y-4 z-10 relative">
-          <span className="font-mono text-[9px] text-signature tracking-widest uppercase">
-            [personal-mission-statement]
-          </span>
-          <p className="font-mono text-sm md:text-base text-text-primary tracking-tight font-bold leading-relaxed italic">
-            "Every technology I learn eventually becomes part of a real project. Because I believe understanding a technology is valuable. Building with it proves understanding."
-          </p>
-        </div>
+      {/* Timeline */}
+      <section id="timeline" aria-labelledby="tl-h" className="pb-24 md:pb-28">
+        <Container>
+          <Reveal>
+            <SectionHeading id="tl-h" path="/bio/milestones" title="Milestones" lede="In order. Each one shipped something." />
+          </Reveal>
+          <ol className="relative">
+            <span aria-hidden="true" className="absolute bottom-4 left-[7px] top-2 w-px bg-gradient-to-b from-line-strong via-line-strong to-transparent md:left-[167px]" />
+            {milestones.map((m) => (
+              <li key={m.title} className="relative grid gap-3 pb-14 pl-9 last:pb-0 md:grid-cols-[140px_1fr] md:gap-12 md:pl-0">
+                <div className="font-mono text-sm text-ink-3 md:pt-1 md:text-right">{m.date}</div>
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 top-1.5 grid h-[15px] w-[15px] place-items-center rounded-full border md:left-[160px] ${
+                    m.current ? "border-accent bg-accent/20 text-accent" : "border-line-strong bg-bg"
+                  }`}
+                >
+                  <span className={`h-[5px] w-[5px] rounded-full ${m.current ? "status-dot bg-accent" : "bg-ink-3"}`} />
+                </span>
+                <Reveal>
+                  <div className="md:pl-6">
+                    <h3 className="font-display text-2xl font-semibold tracking-[-0.005em] text-ink">
+                      {m.href ? (
+                        <Link to={m.href} className="hover:text-accent">
+                          {m.title}
+                        </Link>
+                      ) : (
+                        m.title
+                      )}
+                    </h3>
+                    <p className="mt-1 font-mono text-[13px] text-accent">{m.subtitle}</p>
+                    <p className="mt-4 max-w-3xl text-[15.5px] leading-relaxed text-ink-2">{m.description}</p>
+
+                    {(m.image || m.award) && (
+                      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-stretch">
+                        {m.image && (
+                          <button
+                            type="button"
+                            onClick={() => setLightbox(m.image!)}
+                            className={`group relative overflow-hidden rounded-xl border border-line-strong bg-surface-2 ${
+                              m.image.portrait ? "w-full sm:w-56" : "w-full sm:w-[420px]"
+                            }`}
+                            aria-label={`Enlarge photo: ${m.image.alt}`}
+                          >
+                            <img
+                              src={m.image.src}
+                              alt={m.image.alt}
+                              loading="lazy"
+                              className={`w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
+                                m.image.portrait ? "aspect-[3/4]" : "aspect-[4/3]"
+                              }`}
+                            />
+                            <span className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-lg bg-bg/70 text-ink opacity-0 transition-opacity group-hover:opacity-100">
+                              <Expand size={14} aria-hidden="true" />
+                            </span>
+                          </button>
+                        )}
+                        {m.award && (
+                          <div className="corners flex flex-col justify-end rounded-xl border border-warn/25 bg-warn/[0.06] p-5 sm:max-w-xs">
+                            <Award size={22} className="text-warn" aria-hidden="true" />
+                            <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-warn">Award</p>
+                            <p className="mt-1 font-display text-xl font-semibold text-ink">{m.award.title}</p>
+                            <p className="mt-2 text-sm text-ink-2">{m.award.org}</p>
+                            <p className="font-mono text-xs text-ink-3">{m.award.event}</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {m.tech && (
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {m.tech.map((t) => (
+                          <Chip key={t}>{t}</Chip>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </Container>
       </section>
-    </div>
+
+      {/* Toolbox + focus + education */}
+      <section aria-labelledby="tb-h" className="pb-24 md:pb-28">
+        <Container>
+          <Reveal>
+            <SectionHeading id="tb-h" path="/capabilities" title="Toolbox & focus" />
+          </Reveal>
+          <div className="grid gap-6 lg:grid-cols-3">
+            <Reveal className="lg:col-span-2">
+              <div className="panel h-full p-6 md:p-8">
+                <dl className="grid gap-6 sm:grid-cols-2">
+                  {toolbox.map((g) => (
+                    <div key={g.group}>
+                      <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-3">{g.group}</dt>
+                      <dd className="mt-3 flex flex-wrap gap-2">
+                        {g.items.map((i) => (
+                          <Chip key={i} tone="accent">
+                            {i}
+                          </Chip>
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-8 border-t border-line pt-6">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-3">Engineering focus</p>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {engineeringFocus.map((f) => (
+                      <li key={f}>
+                        <Chip>{f}</Chip>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </Reveal>
+            <Reveal delay={0.06}>
+              <div className="panel corners flex h-full flex-col p-6 md:p-8">
+                <GraduationCap size={22} className="text-accent" aria-hidden="true" />
+                <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-3">Education</p>
+                <p className="mt-2 font-display text-2xl font-semibold tracking-[-0.005em] text-ink">{education.college}</p>
+                <div className="mt-auto grid grid-cols-2 gap-3 pt-8">
+                  <div className="rounded-xl border border-line bg-bg/50 p-4">
+                    <p className="font-mono text-[11px] uppercase text-ink-3">Year</p>
+                    <p className="mt-1 text-lg text-ink">{education.year}</p>
+                  </div>
+                  <div className="rounded-xl border border-line bg-bg/50 p-4">
+                    <p className="font-mono text-[11px] uppercase text-ink-3">CGPA</p>
+                    <p className="mt-1 text-lg text-ink">{education.cgpa}</p>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </Container>
+      </section>
+
+      {/* Transparency */}
+      <section aria-labelledby="tr-h" className="pb-24 md:pb-28">
+        <Container>
+          <Reveal>
+            <SectionHeading id="tr-h" path="/architecture_disclosure" title="How this site is actually built" />
+          </Reveal>
+          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <Reveal>
+              <div className="panel h-full p-6 md:p-8">
+                <Info size={20} className="text-info" aria-hidden="true" />
+                <div className="mt-4 space-y-4 text-[15.5px] leading-relaxed text-ink-2">
+                  <p>
+                    <strong className="font-semibold text-ink">Frontend stack:</strong> React, TypeScript, Vite, Tailwind CSS, Framer Motion, React
+                    Router.
+                  </p>
+                  <p>
+                    There is <strong className="font-semibold text-ink">no real backend service</strong> behind this site. Caching, event publishing,
+                    and queue processing are represented visually — through animation and simulated data — to teach the concepts, not to run real
+                    infrastructure for a portfolio page. The one genuinely real server-side call on the whole site is the contact form.
+                  </p>
+                  <p>
+                    If you want to see these concepts running for real, that's what DevSecWatch (Redis, RabbitMQ, PostgreSQL, Spring Boot
+                    microservices) and TriNetra AI (Kafka-compatible event backbone, Celery workers) are for.
+                  </p>
+                </div>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <ButtonLink to="/projects#devsecwatch" iconRight={ArrowRight}>
+                    DevSecWatch
+                  </ButtonLink>
+                  <ButtonLink to="/projects#trinetra" iconRight={ArrowRight}>
+                    TriNetra AI
+                  </ButtonLink>
+                </div>
+              </div>
+            </Reveal>
+            <Reveal delay={0.06}>
+              <div className="panel h-full p-6 md:p-8">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-3">Jargon, translated</p>
+                <dl className="mt-4 divide-y divide-line">
+                  {glossary.map((g) => (
+                    <div key={g.term} className="py-4 first:pt-0 last:pb-0">
+                      <dt className="font-mono text-sm font-semibold text-accent">{g.term}</dt>
+                      <dd className="mt-1 text-[14.5px] leading-relaxed text-ink-2">{g.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </Reveal>
+          </div>
+        </Container>
+      </section>
+
+      {/* Mission */}
+      <section aria-label="Personal mission">
+        <Container>
+          <Reveal>
+            <figure className="relative mx-auto max-w-4xl text-center">
+              <Quote size={32} className="mx-auto text-accent/60" aria-hidden="true" />
+              <blockquote className="mt-6 font-display text-3xl font-medium leading-snug tracking-[-0.005em] text-ink md:text-[2.6rem] md:leading-[1.2]">
+                {profile.mission}
+              </blockquote>
+              <figcaption className="mt-6 font-mono text-sm text-ink-3">— {profile.name}</figcaption>
+            </figure>
+          </Reveal>
+        </Container>
+      </section>
+
+      <Lightbox image={lightbox} onClose={close} />
+    </>
   );
 };
