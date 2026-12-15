@@ -1,12 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Award, FileDown, GraduationCap, Mail, Play, Trophy } from "lucide-react";
-import { capabilities, education, experience, heroPhotos, metrics, milestones, profile, projects } from "../data/content";
+import { capabilities, education, heroPhotos, metrics, milestones, profile, projects } from "../data/content";
 import { projectDiagrams } from "../data/diagrams";
 import { ArchDiagram } from "../components/ArchDiagram";
 import { HeroTerminal } from "../components/HeroTerminal";
 import { CountUp } from "../components/CountUp";
-import { CompanionCard } from "../components/CompanionCard";
+import { InternshipCard } from "../components/InternshipCard";
 import { ActivityPanel } from "../components/activity/ActivityPanel";
 import { Globe } from "../components/Globe";
 import { TraceWaterfall } from "../components/TraceWaterfall";
@@ -312,31 +312,7 @@ const Experience: React.FC = () => (
       <SectionHeading id="exp-title" index="02" eyebrow="Experience" title="Where it ran in production." />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">
         <Reveal>
-          <article className="panel spot corners h-full p-6 md:p-10">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <h3 className="font-display text-2xl font-semibold tracking-[-0.01em] text-ink md:text-3xl">{experience.role}</h3>
-                <p className="mt-1 text-lg text-accent">{experience.company}</p>
-              </div>
-              <div className="font-mono text-xs text-ink-3 sm:text-right">
-                <div>{experience.period}</div>
-                <div>{experience.location}</div>
-              </div>
-            </div>
-            <ul className="mt-8 space-y-4">
-              {experience.bullets.map((b) => (
-                <li key={b} className="flex gap-4 text-[15.5px] leading-relaxed text-ink-2">
-                  <span aria-hidden="true" className="mt-[9px] h-[5px] w-[5px] shrink-0 rotate-45 bg-accent/80" />
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {experience.tech.map((t) => (
-                <Chip key={t}>{t}</Chip>
-              ))}
-            </div>
-          </article>
+          <InternshipCard compact />
         </Reveal>
         <div className="flex flex-col gap-5">
           <Reveal delay={0.06}>
@@ -364,8 +340,8 @@ const Experience: React.FC = () => (
               className="panel spot group flex h-full flex-col justify-between gap-6 p-6 transition-colors hover:border-line-strong md:p-8"
             >
               <p className="text-[15.5px] leading-relaxed text-ink-2">
-                The 38% latency win came from putting Redis in front of slow reads. DevSecWatch uses the same idea in front of the
-                vulnerability scanner, and you can watch it hit and miss.
+                ChatBotV2 puts Redis in front of the slow LLM call. DevSecWatch uses the same idea in front of the vulnerability
+                scanner, and you can watch it hit and miss.
               </p>
               <span className="inline-flex items-center gap-2 text-sm font-medium text-accent">
                 <Play size={14} aria-hidden="true" /> Run the scan pipeline
@@ -375,9 +351,6 @@ const Experience: React.FC = () => (
           </Reveal>
         </div>
       </div>
-      <Reveal className="mt-5">
-        <CompanionCard compact />
-      </Reveal>
     </Container>
   </section>
 );

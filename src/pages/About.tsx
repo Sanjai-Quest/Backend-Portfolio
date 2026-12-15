@@ -1,10 +1,10 @@
 import React, { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Award, Code2, Expand, GraduationCap, Info, Plane, Play, Quote } from "lucide-react";
-import { education, engineeringFocus, experience, glossary, milestones, profile, toolbox } from "../data/content";
+import { education, engineeringFocus, glossary, milestones, profile, toolbox } from "../data/content";
 import { Seo } from "../components/Seo";
 import { Lightbox } from "../components/Lightbox";
-import { CompanionCard } from "../components/CompanionCard";
+import { InternshipCard } from "../components/InternshipCard";
 import { FlightPath } from "../components/FlightPath";
 import { SignalField } from "../components/SignalField";
 import { ButtonLink, Chip, Container, GithubIcon, LinkedinIcon, Monogram, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
@@ -21,7 +21,7 @@ export const About: React.FC = () => {
     <>
       <Seo
         title="About — Sanjai L"
-        description="About Sanjai L: final-year at Saveetha Engineering College (CGPA 8.16), backend engineering intern at Retech Solutions, HackHustle 2.0 runner-up and Drestein 2026 Best Event lead."
+        description="About Sanjai L: final-year at Saveetha Engineering College (CGPA 8.16), software engineering intern at Retech Solutions (built ChatBotV2, a Redis-cached support chatbot), HackHustle 2.0 runner-up and Drestein 2026 Best Event lead."
         path="/about"
       />
 
@@ -105,40 +105,18 @@ export const About: React.FC = () => {
         <Container>
           <SectionHeading id="exp-h" index="01" eyebrow="Experience" title="Professional experience." />
           <Reveal>
-            <article className="panel corners grid gap-10 p-6 md:p-10 lg:grid-cols-[280px_1fr]">
-              <div>
-                <p className="font-mono text-xs text-ink-3">{experience.period}</p>
-                <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.005em] text-ink">{experience.role}</h3>
-                <p className="mt-1 text-accent">{experience.company}</p>
-                <p className="mt-1 text-sm text-ink-3">{experience.location}</p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {experience.tech.map((t) => (
-                    <Chip key={t}>{t}</Chip>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <ul className="space-y-5">
-                  {experience.bullets.map((b) => (
-                    <li key={b} className="flex gap-4 text-[16px] leading-relaxed text-ink-2">
-                      <span aria-hidden="true" className="mt-[10px] h-[5px] w-[5px] shrink-0 rotate-45 bg-accent/80" />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
+            <InternshipCard
+              footer={
                 <Link
                   to="/projects?run=devsecwatch#devsecwatch"
-                  className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm text-ink-2 transition-colors hover:border-accent/50 hover:text-accent"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm text-ink-2 transition-colors hover:border-accent/50 hover:text-accent"
                 >
                   <Play size={13} aria-hidden="true" />
                   Watch the same cache idea run inside DevSecWatch
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
-              </div>
-            </article>
-          </Reveal>
-          <Reveal className="mt-5">
-            <CompanionCard />
+              }
+            />
           </Reveal>
         </Container>
       </section>
