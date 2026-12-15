@@ -1,13 +1,14 @@
 import React, { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Award, Code2, Expand, GraduationCap, Info, Plane, Play, Quote } from "lucide-react";
+import { ArrowRight, Award, Expand, GraduationCap, Info, Plane, Play, Quote } from "lucide-react";
 import { education, engineeringFocus, glossary, milestones, profile, toolbox } from "../data/content";
 import { Seo } from "../components/Seo";
 import { Lightbox } from "../components/Lightbox";
 import { InternshipCard } from "../components/InternshipCard";
 import { FlightPath } from "../components/FlightPath";
+import { IdBadge } from "../components/IdBadge";
 import { SignalField } from "../components/SignalField";
-import { ButtonLink, Chip, Container, GithubIcon, LinkedinIcon, Monogram, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
+import { ButtonLink, Chip, Container, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
 
 /** The plane parks at the last milestone reached, the one before the open "current" item. */
 const stopIndex = Math.max(0, milestones.findIndex((m) => m.current) - 1);
@@ -50,52 +51,8 @@ export const About: React.FC = () => {
             </div>
           </div>
 
-          <div className="animate-fade-up [animation-delay:120ms]">
-            <div className="panel corners mx-auto w-full max-w-sm overflow-hidden">
-              <div className="flex items-center justify-between border-b border-line px-4 py-3 font-mono text-[11px] text-ink-3">
-                <span>whoami.json</span>
-                <span className="inline-flex items-center gap-1.5 text-ok">
-                  <span className="status-dot h-1.5 w-1.5 rounded-full bg-ok" aria-hidden="true" /> online
-                </span>
-              </div>
-              <div className="flex items-center gap-4 px-4 py-5">
-                <Monogram size={56} className="shrink-0" />
-                <div className="min-w-0">
-                  <p className="font-display text-2xl font-semibold leading-tight text-ink">{profile.name}</p>
-                  <p className="font-mono text-[12px] text-accent">{profile.role}</p>
-                </div>
-              </div>
-              <dl className="divide-y divide-line border-t border-line font-mono text-[12.5px]">
-                {[
-                  ["college", education.college],
-                  ["status", `${education.year} · CGPA ${education.cgpa}`],
-                  ["based", profile.location],
-                  ["practice", "LeetCode + GitHub, daily"],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 px-4 py-2.5">
-                    <dt className="text-ink-3">{k}</dt>
-                    <dd className="text-right text-ink">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="grid grid-cols-3 divide-x divide-line border-t border-line">
-                {[
-                  { href: profile.github, label: "GitHub", icon: <GithubIcon size={16} /> },
-                  { href: profile.leetcode, label: "LeetCode", icon: <Code2 size={16} aria-hidden="true" /> },
-                  { href: profile.linkedin, label: "LinkedIn", icon: <LinkedinIcon size={16} /> },
-                ].map((l) => (
-                  <a
-                    key={l.label}
-                    href={l.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-12 items-center justify-center gap-2 text-[13px] text-ink-2 transition-colors hover:bg-surface-3 hover:text-accent"
-                  >
-                    {l.icon} {l.label}
-                  </a>
-                ))}
-              </div>
-            </div>
+          <div className="mt-16 animate-fade-up [animation-delay:120ms] lg:mt-0">
+            <IdBadge />
           </div>
         </Container>
       </header>

@@ -16,7 +16,7 @@
 | Route | Service | What it shows |
 | :--- | :--- | :--- |
 | `GET /` | gateway-service | Hero with a dotted globe arcing requests out of Chennai, proof metrics (10 ms cache hits and 68% fewer LLM calls in ChatBotV2, HackHustle 2.0, Drestein Best Event), flagship work, the Retech internship and ChatBotV2, skills linked to evidence, **live GitHub + LeetCode activity**, a trace-waterfall site map |
-| `GET /about` | identity-service | Bio, education, the Retech internship (ChatBotV2), milestones with a scroll-driven flight path that holds at the latest milestone, toolbox, how this site is built |
+| `GET /about` | identity-service | A lanyard ID badge you can drag, fling and flip, bio, education, the Retech internship (ChatBotV2), milestones with a scroll-driven flight path that holds at the latest milestone, toolbox, how this site is built |
 | `GET /projects` | catalog-service | Five case studies, each with an animated architecture diagram, highlights and runtime spec. Three have a **Run it** tab |
 | `POST /contact` | messaging-service | A contact form with a live request inspector showing the payload and the measured response time |
 
@@ -78,6 +78,7 @@ src/
     Globe.tsx          # hero canvas: dotted globe with request arcs (pauses off-screen)
     SignalField.tsx    # page-header canvas: a live request graph
     FlightPath.tsx     # scroll-driven plane on the About milestones timeline
+    IdBadge.tsx        # About header: lanyard ID badge with Verlet physics (drag, fling, flip)
     activity/          # GitHub + LeetCode cards and heatmaps
     InternshipCard.tsx # Retech internship and ChatBotV2
     lab/               # simulation kit: useSim, Stage, packets (WAAPI), LogStream
