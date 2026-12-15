@@ -269,8 +269,7 @@ export const projects: Project[] = [
       { label: "Deployment", value: "Render PaaS" },
     ],
     link: "https://planwizz-frontend-2x1o.onrender.com/",
-    repoLink: "https://github.com/Sanjai-Quest",
-    repoLabel: "GitHub profile",
+    repoLink: "https://github.com/Sanjai-Quest/PlanWiz_TimeTable-SEC",
     warning: "Hosted on a free-tier plan — the first request may take 20–50s while the instance wakes up.",
     diagramCaption: "PDF inputs run through the Spring API service, which parses them and hands the constraints to the CSP solver.",
     altText:
