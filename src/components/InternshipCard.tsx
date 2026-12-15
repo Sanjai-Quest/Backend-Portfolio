@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { experience } from "../data/content";
 import { Chip, GithubIcon } from "./ui/primitives";
 
-/** The Retech internship and the project built there, ChatBotV2. */
+/** The Retech AI internship and the project built there, ChatBotV2. */
 export const InternshipCard: React.FC<{ compact?: boolean; footer?: React.ReactNode }> = ({ compact = false, footer }) => {
   const { project } = experience;
   const bullets = compact ? experience.bullets.slice(0, 2) : experience.bullets;

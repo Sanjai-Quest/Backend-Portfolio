@@ -98,7 +98,7 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
         id: "chatbotv2",
         group: "Actions",
         label: "Open ChatBotV2 repo",
-        hint: "Redis-cached support chatbot · Retech internship",
+        hint: "Redis-cached support chatbot · Retech AI internship",
         icon: <FolderGit2 size={15} aria-hidden="true" />,
         run: () => window.open(experience.project.repo, "_blank", "noopener,noreferrer"),
       },

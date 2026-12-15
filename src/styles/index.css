@@ -247,32 +247,16 @@
   contain: strict;
 }
 
-.aurora {
+/* The colour wash: three soft glows in ONE static layer. It is painted once and
+   only composited after that, so it costs nothing per frame. (It used to be three
+   viewport-sized blobs animating forever, which was the biggest scroll cost.) */
+.site-wash {
   position: absolute;
-  width: 70vmax;
-  height: 70vmax;
-  border-radius: 9999px;
-  will-change: transform;
-  animation: aurora-drift 46s ease-in-out infinite alternate;
-}
-.aurora-1 {
-  top: -38vmax;
-  right: -22vmax;
-  background: radial-gradient(circle, rgb(var(--glow-1) / 0.15), rgb(var(--glow-1) / 0.04) 40%, transparent 66%);
-}
-.aurora-2 {
-  top: 18vh;
-  left: -32vmax;
-  background: radial-gradient(circle, rgb(var(--glow-2) / 0.12), rgb(var(--glow-2) / 0.035) 42%, transparent 66%);
-  animation-duration: 58s;
-  animation-delay: -20s;
-}
-.aurora-3 {
-  bottom: -40vmax;
-  right: -12vmax;
-  background: radial-gradient(circle, rgb(var(--glow-3) / 0.11), rgb(var(--glow-3) / 0.03) 42%, transparent 66%);
-  animation-duration: 64s;
-  animation-delay: -34s;
+  inset: 0;
+  background:
+    radial-gradient(48vmax 48vmax at 88% -6%, rgb(var(--glow-1) / 0.13), rgb(var(--glow-1) / 0.035) 45%, transparent 70%),
+    radial-gradient(46vmax 46vmax at -4% 62%, rgb(var(--glow-2) / 0.1), rgb(var(--glow-2) / 0.03) 45%, transparent 70%),
+    radial-gradient(44vmax 44vmax at 82% 112%, rgb(var(--glow-3) / 0.095), rgb(var(--glow-3) / 0.025) 45%, transparent 70%);
 }
 
 /* Per-page colour wash, matched to each page's backdrop scene. */
@@ -296,15 +280,6 @@
   --glow-2: 179 166 236;
   --glow-3: 143 191 232;
 }
-.site-backdrop .aurora {
-  transition: background 1.2s ease;
-}
-
-@keyframes aurora-drift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-6vmax, 5vmax, 0) scale(1.08); }
-  100% { transform: translate3d(5vmax, -3vmax, 0) scale(0.96); }
-}
 
 /* The scene canvas: sized to the large viewport so mobile toolbars don't resize it. */
 .backdrop-canvas {
@@ -319,19 +294,15 @@
   opacity: 1;
 }
 
-.grain-tile {
+/* Vignette + film grain above the canvas, also one static layer. The grain is
+   pre-blended (light and dark specks with alpha) instead of mix-blend-mode, which
+   forced a full-screen blend pass on every frame. */
+.site-veil {
   position: absolute;
   inset: 0;
-  background-image: url("/img/grain.png");
-  background-size: 96px 96px;
-  opacity: 0.045;
-  mix-blend-mode: overlay;
-}
-
-.vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 140% 100% at 50% 0%, transparent 55%, rgb(0 0 0 / 0.45));
+  background:
+    url("/img/grain-a.png") 0 0 / 96px 96px,
+    radial-gradient(ellipse 140% 100% at 50% 0%, transparent 55%, rgb(0 0 0 / 0.45));
 }
 
 /* -------------------------------------------------------------------------- */

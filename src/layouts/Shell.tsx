@@ -79,12 +79,9 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   return (
     <div className="relative isolate min-h-screen">
       <div className="site-backdrop" data-scene={scene} aria-hidden="true">
-        <div className="aurora aurora-1" />
-        <div className="aurora aurora-2" />
-        <div className="aurora aurora-3" />
+        <div className="site-wash" />
         <Backdrop scene={scene} />
-        <div className="vignette" />
-        <div className="grain-tile" />
+        <div className="site-veil" />
       </div>
       <a
         href="#main"

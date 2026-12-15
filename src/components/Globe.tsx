@@ -75,6 +75,7 @@ function arcPoints(a: Vec, b: Vec, steps = 48): Vec[] {
 
 export const Globe: React.FC<{ className?: string }> = ({ className = "" }) => {
   const ref = useRef<HTMLCanvasElement>(null);
+  const glowRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -97,7 +98,7 @@ export const Globe: React.FC<{ className?: string }> = ({ className = "" }) => {
     let R = 0;
     let cx = 0;
     let cy = 0;
-    let glow: HTMLCanvasElement | null = null;
+    const glow = glowRef.current;
     let frame = 0;
     let visible = false;
     let start = 0;
@@ -114,8 +115,10 @@ export const Globe: React.FC<{ className?: string }> = ({ className = "" }) => {
       return [cx + R * x, cy - R * y2, z2];
     };
 
+    // The halo and the globe body never change, so they live on their own canvas
+    // underneath and are painted once per resize, not every frame.
     const renderGlow = () => {
-      glow = document.createElement("canvas");
+      if (!glow) return;
       glow.width = Math.ceil(w * dpr);
       glow.height = Math.ceil(h * dpr);
       const g = glow.getContext("2d")!;
@@ -160,7 +163,6 @@ export const Globe: React.FC<{ className?: string }> = ({ className = "" }) => {
       const sr = Math.sin(rot);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      if (glow) ctx.drawImage(glow, 0, 0, w, h);
 
       // Land dots, bucketed by depth.
       for (let i = 0; i < LEVELS; i++) buckets[i] = new Path2D();
@@ -251,9 +253,13 @@ export const Globe: React.FC<{ className?: string }> = ({ className = "" }) => {
       }
     };
 
+    // The globe turns slowly, so ~30 fps looks identical and halves the work.
+    let lastDraw = 0;
     const loop = (now: number) => {
-      draw((now - start) / 1000);
       frame = requestAnimationFrame(loop);
+      if (now - lastDraw < 31) return;
+      lastDraw = now;
+      draw((now - start) / 1000);
     };
     const play = () => {
       if (reduce || frame || !visible || document.hidden) return;
@@ -290,5 +296,10 @@ export const Globe: React.FC<{ className?: string }> = ({ className = "" }) => {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden="true" className={`pointer-events-none block h-full w-full ${className}`} />;
+  return (
+    <div aria-hidden="true" className={`pointer-events-none relative h-full w-full ${className}`}>
+      <canvas ref={glowRef} className="absolute inset-0 h-full w-full" />
+      <canvas ref={ref} className="absolute inset-0 h-full w-full" />
+    </div>
+  );
 };

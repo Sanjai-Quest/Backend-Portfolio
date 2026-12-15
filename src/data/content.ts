@@ -23,6 +23,7 @@ export const profile = {
   bio: [
     "Hi, I'm Sanjai L, a Java Backend Developer passionate about building production-inspired backend systems.",
     "I enjoy designing software that is simple for users but thoughtfully engineered behind the scenes.",
+    "I started out in AI: my internship at Retech Solutions was an AI internship, where I built ChatBotV2, an LLM-powered support chatbot. In third year I moved my focus to Java backend engineering, and every project since has been built on that stack.",
   ],
   belief:
     "I believe understanding a technology is valuable. Building with it proves understanding. I don't stop after understanding a concept — I build it.",
@@ -61,7 +62,7 @@ export const heroPhotos = {
 
 export const experience = {
   company: "Retech Solutions Pvt. Ltd.",
-  role: "Software Engineering Intern",
+  role: "AI Intern",
   period: "Dec 2024 – Jan 2025",
   location: "Remote, India",
   project: {
@@ -97,7 +98,7 @@ export interface Metric {
 }
 
 export const metrics: Metric[] = [
-  { value: 10, suffix: " ms", label: "Cache-hit latency (p50)", source: "vs ~520 ms LLM call · ChatBotV2, Retech internship", href: "/about#experience" },
+  { value: 10, suffix: " ms", label: "Cache-hit latency (p50)", source: "vs ~520 ms LLM call · ChatBotV2, Retech AI internship", href: "/about#experience" },
   { value: 68, suffix: "%", label: "LLM calls avoided", source: "Redis cache in front of the LLM · ChatBotV2", href: "/about#experience" },
   { value: 2, suffix: "nd", label: "Place, HackHustle 2.0", source: "TriNetra AI · Saveetha Engineering College", href: "/projects#trinetra" },
   { value: 0, display: "Best", label: "Event award, Drestein 2026", source: "Led prompt.sprint.launch", href: "/about#timeline" },
@@ -389,6 +390,23 @@ export interface Milestone {
 }
 
 export const milestones: Milestone[] = [
+  {
+    date: "Dec 2024",
+    title: "AI Internship · ChatBotV2",
+    subtitle: "Retech Solutions · AI Intern",
+    description:
+      "Started in AI. Built ChatBotV2, a customer-support chatbot: a TF-IDF classifier routes each query to one of 27 intents, a Groq-hosted LLM writes the reply, and a Redis cache answers repeated questions in about 10 ms instead of calling the LLM again.",
+    tech: ["Python", "FastAPI", "scikit-learn", "Groq LLM", "Redis"],
+    href: "/about#experience",
+  },
+  {
+    date: "2025",
+    title: "Switched to Java Backend",
+    subtitle: "Third year · new focus",
+    description:
+      "Moved my focus from AI to Java backend engineering: Spring Boot, REST APIs, relational databases, messaging and caching. Every project from here on is built on that stack.",
+    tech: ["Java", "Spring Boot", "PostgreSQL", "REST APIs"],
+  },
   {
     date: "Dec 2025",
     title: "PlanWizz Engine Design",
