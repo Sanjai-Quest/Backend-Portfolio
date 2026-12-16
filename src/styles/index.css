@@ -275,9 +275,19 @@
   --glow-2: 143 191 232;
   --glow-3: 183 209 141;
 }
+/* The car on the REBOUND circuit: moved with transforms by the track scene. */
+.track-car {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+}
 /* The circuit sits behind the hero copy on narrow screens, so keep it quieter there. */
 @media (max-width: 1023px) {
-  .site-backdrop[data-scene="track"] .backdrop-canvas.is-ready {
+  .site-backdrop[data-scene="track"] .backdrop-canvas.is-ready,
+  .site-backdrop[data-scene="track"] .track-car {
     opacity: 0.5;
   }
 }

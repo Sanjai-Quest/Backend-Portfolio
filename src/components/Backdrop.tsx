@@ -8,7 +8,8 @@ import React, { useEffect, useRef } from "react";
  *   terrain  (About)    a topographic map you fly over as you scroll, with a lat/long graticule
  *   circuit  (Projects) a blueprint grid with circuit traces, pulses and a slow scan beam
  *   signal   (Contact)  radar rings, a rotating sweep and waveforms
- *   track    (REBOUND)  a race circuit at night; cars in team colours brake for corners and leave light trails
+ *   track    (REBOUND)  a race circuit at night: an F1 car laps it, braking for corners and turning with the
+ *                       track, among a field of light-trail cars in team colours
  *
  * Cost control: static geometry is pre-rendered to offscreen canvases on resize and
  * blitted to a "still" canvas only when the page scrolls. A second "motion" canvas,
@@ -65,6 +66,8 @@ interface Scene {
   parallax: boolean;
   still(ctx: CanvasRenderingContext2D, f: Frame): void;
   motion?(ctx: CanvasRenderingContext2D, f: Frame): void;
+  /** An element laid over the canvases and moved with CSS transforms (crisp at any DPR). */
+  overlay?: HTMLElement;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -554,6 +557,96 @@ function signal(w: number, h: number, dpr: number): Scene {
   };
 }
 
+/**
+ * A top-down Formula 1 car (an original, generic open-wheel design), nose to +x,
+ * pre-rendered once at 2x the screen's pixel density so it stays crisp when rotated.
+ * Drawn in a 64 x 28 unit box.
+ */
+function f1CarSprite() {
+  const S = Math.max(3, Math.ceil((window.devicePixelRatio || 1) * 2));
+  const W = 64;
+  const H = 28;
+  const c = document.createElement("canvas");
+  c.width = W * S;
+  c.height = H * S;
+  const g = c.getContext("2d")!;
+  g.scale(S, S);
+  const RED = "#e10600";
+  const DARK = "#141518";
+  const TYRE = "#0b0b0c";
+  const WHITE = "#f4f4f2";
+  const poly = (pts: number[][], fill: string) => {
+    g.fillStyle = fill;
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath();
+    g.fill();
+  };
+  const rrect = (x: number, y: number, w: number, h: number, r: number, fill: string) => {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.roundRect(x, y, w, h, r);
+    g.fill();
+  };
+  const cy = H / 2;
+
+  // Suspension arms (drawn first, under the bodywork).
+  g.strokeStyle = "#2a2b30";
+  g.lineWidth = 0.9;
+  g.beginPath();
+  for (const [x0, x1, wy] of [[44, 47, 3.2], [40, 43, 3.2], [13, 16, 3], [9, 12, 3]]) {
+    g.moveTo(x0, cy - 3); g.lineTo(x1, wy + 1.5);
+    g.moveTo(x0, cy + 3); g.lineTo(x1, H - wy - 1.5);
+  }
+  g.stroke();
+
+  // Tyres: slightly wider at the rear.
+  rrect(42, 0.8, 9, 4.8, 1.4, TYRE);
+  rrect(42, H - 5.6, 9, 4.8, 1.4, TYRE);
+  rrect(7, 0, 10.5, 5.8, 1.6, TYRE);
+  rrect(7, H - 5.8, 10.5, 5.8, 1.6, TYRE);
+  g.fillStyle = "rgba(255,255,255,0.10)";
+  for (const [x, y, w] of [[43, 1.4, 7], [43, H - 2.2, 7], [8, 0.6, 8.5], [8, H - 1.4, 8.5]]) g.fillRect(x, y, w, 0.8);
+
+  // Front wing with endplates, and the nose.
+  rrect(56, 2.4, 4.2, H - 4.8, 1, DARK);
+  rrect(57.2, 3, 2.4, H - 6, 0.8, RED);
+  rrect(55.5, 1.8, 5, 1.6, 0.6, WHITE);
+  rrect(55.5, H - 3.4, 5, 1.6, 0.6, WHITE);
+  poly([[36, cy - 3.2], [57, cy - 1.4], [58.5, cy], [57, cy + 1.4], [36, cy + 3.2]], RED);
+  poly([[44, cy - 0.7], [57.5, cy - 0.3], [57.5, cy + 0.3], [44, cy + 0.7]], WHITE);
+
+  // Sidepods and floor.
+  poly([[11, cy - 8.5], [30, cy - 8], [35, cy - 4.5], [35, cy + 4.5], [30, cy + 8], [11, cy + 8.5], [8, cy + 5], [8, cy - 5]], DARK);
+  poly([[14, cy - 7.4], [29, cy - 7], [33, cy - 4], [33, cy + 4], [29, cy + 7], [14, cy + 7.4], [11, cy + 4], [11, cy - 4]], RED);
+  // Engine cover tapering to the rear, with a white stripe.
+  poly([[5, cy - 2.4], [24, cy - 4.4], [36, cy - 3.4], [36, cy + 3.4], [24, cy + 4.4], [5, cy + 2.4]], RED);
+  poly([[6, cy - 0.6], [34, cy - 0.9], [34, cy + 0.9], [6, cy + 0.6]], WHITE);
+
+  // Cockpit, helmet and halo.
+  g.fillStyle = "#050506";
+  g.beginPath();
+  g.ellipse(31.5, cy, 4.6, 2.5, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#ffd21f";
+  g.beginPath();
+  g.arc(30.6, cy, 1.9, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = "#3a3b40";
+  g.lineWidth = 1.1;
+  g.beginPath();
+  g.ellipse(31.5, cy, 4.2, 2.9, 0, -Math.PI * 0.62, Math.PI * 0.62);
+  g.moveTo(35.7, cy);
+  g.lineTo(38.6, cy);
+  g.stroke();
+
+  // Rear wing.
+  rrect(0.6, 3.4, 4.2, H - 6.8, 0.8, DARK);
+  rrect(1.2, 4.2, 2.6, H - 8.4, 0.6, RED);
+  rrect(0.4, 3, 1.4, H - 6, 0.5, WHITE);
+  return { c, w: W, h: H };
+}
+
 /* -------------------------------------------------------------------------- */
 /* track: a night race circuit (REBOUND)                                       */
 /* -------------------------------------------------------------------------- */
@@ -734,8 +827,23 @@ function track(w: number, h: number, dpr: number): Scene {
   }));
   for (const c of cars) while (c.idx < M && cum[c.idx + 1] < c.s) c.idx++;
 
+  // The hero: one proper F1 car lapping the circuit, sized to the track.
+  const car = f1CarSprite();
+  const carLen = Math.max(36, Math.min(66, width * 2.3));
+  const carWid = (carLen * car.h) / car.w;
+  car.c.className = "track-car";
+  car.c.style.width = `${carLen}px`;
+  car.c.style.height = `${carWid}px`;
+  const hero = { s: 0, idx: 0, angle: 0, ready: false };
+  const heading = (i: number) => {
+    const a = pts[(i - 5 + M) % M];
+    const b = pts[(i + 5) % M];
+    return Math.atan2(b[1] - a[1], b[0] - a[0]);
+  };
+
   return {
     parallax: false,
+    overlay: car.c,
     still(ctx) {
       ctx.drawImage(still.c, 0, 0, w, h);
     },
@@ -778,6 +886,72 @@ function track(w: number, h: number, dpr: number): Scene {
         ctx.fill();
       }
       ctx.globalAlpha = 1;
+
+      // Hero car: brakes for corners (same speed profile), turns with the track.
+      const hv = (L / lap) * 0.92 * speed[hero.idx] * (1 + f.boost * 0.15);
+      hero.s += hv * f.dt;
+      if (hero.s >= L) {
+        hero.s -= L;
+        hero.idx = 0;
+      }
+      while (hero.idx < M - 1 && cum[hero.idx + 1] < hero.s) hero.idx++;
+      const i0 = hero.idx;
+      const i1 = (i0 + 1) % M;
+      const seg = cum[i0 + 1] - cum[i0] || 1;
+      const u = Math.min(1, Math.max(0, (hero.s - cum[i0]) / seg));
+      const hx = pts[i0][0] + (pts[i1][0] - pts[i0][0]) * u;
+      const hy = pts[i0][1] + (pts[i1][1] - pts[i0][1]) * u;
+      const target = heading(i0);
+      if (!hero.ready) {
+        hero.angle = target;
+        hero.ready = true;
+      } else {
+        let d = target - hero.angle;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        hero.angle += d * Math.min(1, f.dt * 12);
+      }
+
+      // Red light trail behind it, longer on the straights.
+      const htrail = Math.round(16 + speed[i0] * 50);
+      for (let k = 0; k < 5; k++) {
+        ctx.strokeStyle = "#ff2a1f";
+        ctx.globalAlpha = 0.55 * (1 - k / 5);
+        ctx.lineWidth = 4 - k * 0.6;
+        ctx.beginPath();
+        const from = i0 - Math.round((htrail * k) / 5) - 4;
+        const to = i0 - Math.round((htrail * (k + 1)) / 5) - 4;
+        for (let j = from; j >= to; j--) {
+          const p = pts[(j + M) % M];
+          if (j === from) ctx.moveTo(p[0], p[1]);
+          else ctx.lineTo(p[0], p[1]);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(hero.angle);
+      // Glow and shadow under the car (the car itself is the overlay element).
+      ctx.fillStyle = "rgba(225, 6, 0, 0.12)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, carLen * 0.75, carWid * 0.95, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(1.5, 2, carLen * 0.48, carWid * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      car.c.style.transform = `translate3d(${hx - carLen / 2}px, ${hy - carWid / 2}px, 0) rotate(${hero.angle}rad)`;
+      // Rear light, blinking.
+      if (Math.floor(f.t * 4) % 2 === 0) {
+        ctx.fillStyle = "rgba(255, 40, 30, 0.95)";
+        ctx.fillRect(-carLen / 2 - 1.5, -1.2, 2.2, 2.4);
+        ctx.fillStyle = "rgba(255, 40, 30, 0.25)";
+        ctx.beginPath();
+        ctx.arc(-carLen / 2 - 1, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     },
   };
 }
@@ -851,7 +1025,9 @@ export const Backdrop: React.FC<{ scene: BackdropScene }> = ({ scene }) => {
       still.height = Math.ceil(h * dpr);
       motion.width = Math.ceil(w * mdpr);
       motion.height = Math.ceil(h * mdpr);
+      current?.overlay?.remove();
       current = SCENES[scene](w, h, dpr);
+      if (current.overlay) still.parentElement?.appendChild(current.overlay);
       const f = frameAt(performance.now(), 0);
       paintStill(f);
       paintMotion(f);
@@ -910,12 +1086,14 @@ export const Backdrop: React.FC<{ scene: BackdropScene }> = ({ scene }) => {
     document.addEventListener("visibilitychange", onVis);
     // Fonts used for map labels may arrive after the first draw.
     void document.fonts?.ready.then(() => {
+      current?.overlay?.remove();
       current = null;
       build();
     });
 
     return () => {
       stop();
+      current?.overlay?.remove();
       cancelAnimationFrame(scrollQueued);
       clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
