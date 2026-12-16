@@ -275,6 +275,17 @@
   --glow-2: 143 191 232;
   --glow-3: 183 209 141;
 }
+/* The circuit sits behind the hero copy on narrow screens, so keep it quieter there. */
+@media (max-width: 1023px) {
+  .site-backdrop[data-scene="track"] .backdrop-canvas.is-ready {
+    opacity: 0.5;
+  }
+}
+.site-backdrop[data-scene="track"] {
+  --glow-1: 225 6 0;
+  --glow-2: 169 112 255;
+  --glow-3: 225 6 0;
+}
 .site-backdrop[data-scene="signal"] {
   --glow-1: 183 209 141;
   --glow-2: 179 166 236;
@@ -382,6 +393,294 @@
     transparent calc(var(--sheen, 50%) + 22%)
   );
   mix-blend-mode: screen;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Effects inspired by ReactBits (reactbits.dev), rewritten as plain CSS        */
+/* -------------------------------------------------------------------------- */
+
+/* Blur Text: letters resolve from a blur. */
+.blur-in {
+  animation: blur-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes blur-in {
+  from { opacity: 0; filter: blur(12px); transform: translateY(0.18em); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+/* Blur filters are costly on phones; there the letters just rise and fade in. */
+@media (max-width: 767px) {
+  .blur-in {
+    animation-name: rise-in;
+  }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(0.18em); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Shiny Text: a sheen passes over the text a couple of times, then rests. */
+.shiny {
+  background: linear-gradient(110deg, currentColor 42%, rgb(255 255 255 / 0.95) 50%, currentColor 58%) 0 0 / 250% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shiny 2.6s ease-in-out 1.2s 2 both;
+}
+@keyframes shiny {
+  from { background-position: 100% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Star Border: two glows travel round the button's edge. */
+.star-border {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1px;
+}
+.star-border::before,
+.star-border::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 300%;
+  height: 50%;
+  border-radius: 50%;
+  opacity: 0.85;
+  background: radial-gradient(circle, rgb(238 248 220), transparent 12%);
+  pointer-events: none;
+}
+.star-border::before {
+  bottom: -11px;
+  right: -250%;
+  animation: star-bottom 5s linear infinite alternate;
+}
+.star-border::after {
+  top: -11px;
+  left: -250%;
+  animation: star-top 5s linear infinite alternate;
+}
+@media (pointer: coarse) {
+  .star-border::before,
+  .star-border::after {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+@keyframes star-bottom {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(-100%); opacity: 0; }
+}
+@keyframes star-top {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+
+/* Scroll Reveal: words of a quote brighten as it scrolls through the viewport.
+   Scroll-driven animations only; elsewhere the quote is simply shown. */
+@supports (animation-timeline: view()) {
+  .scroll-reveal .w {
+    animation: word-in linear both;
+    animation-timeline: view();
+    animation-range: cover calc(12% + var(--i) * 0.9%) cover calc(26% + var(--i) * 0.9%);
+  }
+}
+@keyframes word-in {
+  from { opacity: 0.14; filter: blur(3px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blur-in,
+  .shiny,
+  .star-border::before,
+  .star-border::after,
+  .scroll-reveal .w {
+    animation: none !important;
+  }
+  .shiny {
+    -webkit-text-fill-color: currentColor;
+    background: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* REBOUND (F1) — the one page that leaves the house style for a race livery    */
+/* -------------------------------------------------------------------------- */
+
+.f1 {
+  --f1-red: #e10600;
+  --f1-white: #f4f4f2;
+  --f1-purple: #a970ff;
+  --f1-green: #2ee66b;
+  --f1-yellow: #ffd21f;
+  --f1-carbon: #0c0d0f;
+}
+/* Kerb: red and white blocks, cut at an angle. */
+.f1-kerb {
+  background: repeating-linear-gradient(-60deg, var(--f1-red) 0 14px, var(--f1-white) 14px 28px);
+}
+/* Chequered flag. */
+.f1-checker {
+  background: conic-gradient(#f4f4f2 25%, #111 0 50%, #f4f4f2 0 75%, #111 0) 0 0 / 12px 12px;
+}
+/* Carbon-fibre weave: an 8px tile (fine repeating gradients are slow to paint). */
+.f1-carbon {
+  background-color: var(--f1-carbon);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%23ffffff' fill-opacity='.025'/%3E%3Cpath d='M4 0h4v4H4zM0 4h4v4H0z' fill='%23000000' fill-opacity='.28'/%3E%3Cpath d='M0 2h4M4 6h4' stroke='%23ffffff' stroke-opacity='.03'/%3E%3C/svg%3E");
+  background-size: 8px 8px;
+}
+.f1-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  word-spacing: 0.16em;
+}
+.f1-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.f1-skew {
+  transform: skewX(-14deg);
+}
+.f1-unskew {
+  transform: skewX(14deg);
+}
+.f1-panel {
+  position: relative;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(22 23 27 / 0.92), rgb(12 13 15 / 0.94));
+  box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.9);
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Range slider in race livery. */
+.f1-range {
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.f1-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--f1-red) var(--pct), rgb(255 255 255 / 0.12) var(--pct));
+}
+.f1-range::-moz-range-track {
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--f1-red) var(--pct), rgb(255 255 255 / 0.12) var(--pct));
+}
+.f1-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(225 6 0 / 0.55);
+  transform: skewX(-14deg);
+}
+.f1-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(225 6 0 / 0.55);
+}
+.f1-range:focus-visible {
+  outline: 2px solid var(--f1-white);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Glare hover: a light streak sweeps across the card (after ReactBits' Glare Hover). */
+.glare::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.07) 48%, rgb(255 255 255 / 0.11) 50%, transparent 62%);
+  transform: translateX(-110%);
+}
+.glare:hover::before {
+  transform: translateX(110%);
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glare:hover::before {
+    transition: none;
+    transform: translateX(-110%);
+  }
+}
+
+/* Start lights: five pods, two lamps each. */
+.f1-lamp {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #2a0a0a, #120606 70%);
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.6);
+  transition: background 0.08s linear, box-shadow 0.08s linear;
+}
+.f1-lamp.is-on {
+  background: radial-gradient(circle at 35% 30%, #ff6b5e, #e10600 55%, #7d0300);
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.4), 0 0 18px 2px rgb(225 6 0 / 0.55);
+}
+
+/* Split-flap cell (departure-board / timing-board letters). */
+.flap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.08em;
+  background: linear-gradient(180deg, #1b1c20 0 49.4%, #0c0d10 49.6% 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 0.06em 0.12em rgb(0 0 0 / 0.6);
+}
+.flap::after {
+  content: "";
+  position: absolute;
+  inset: 49.5% 0 auto 0;
+  height: 1px;
+  background: rgb(0 0 0 / 0.85);
+}
+.flap.is-flipping > span {
+  animation: flap-tick 70ms linear;
+}
+@keyframes flap-tick {
+  from { transform: scaleY(0.55); opacity: 0.6; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+/* Odometer digits. */
+.odo-digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  vertical-align: top;
+}
+.odo-sep {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  vertical-align: top;
+}
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes hover-bob {

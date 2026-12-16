@@ -453,6 +453,15 @@ export const milestones: Milestone[] = [
     award: { title: "Best Event — prompt.sprint.launch", org: "Saveetha Engineering College", event: "Drestein 2026" },
   },
   {
+    date: "Dec 2026",
+    title: "REBOUND · F1 Pace Prediction",
+    subtitle: "Machine learning · Formula 1",
+    description:
+      "Predicted how much faster a driver goes after a pit stop. Nine NumPy models, each frozen and pre-registered before scoring; the Huber ridge headline model beat the median baseline on two unseen seasons, including 2026 under new car and tyre rules.",
+    tech: ["Python", "NumPy", "pandas", "Streamlit", "pytest"],
+    href: "/projects/rebound",
+  },
+  {
     date: "2026",
     title: "Full-Time Placement",
     subtitle: "In progress",

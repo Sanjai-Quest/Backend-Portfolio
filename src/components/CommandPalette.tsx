@@ -32,6 +32,14 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
         method: r.method,
         run: () => navigate(r.path),
       })),
+      {
+        id: "project-rebound",
+        group: "Projects",
+        label: "REBOUND",
+        hint: "F1 post-pit-stop pace prediction",
+        icon: <FolderGit2 size={15} aria-hidden="true" />,
+        run: () => navigate("/projects/rebound"),
+      },
       ...projects.map((p) => ({
         id: `project-${p.id}`,
         group: "Projects",
@@ -40,6 +48,14 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
         icon: <FolderGit2 size={15} aria-hidden="true" />,
         run: () => navigate(`/projects#${p.id}`),
       })),
+      {
+        id: "sim-rebound",
+        group: "Simulations",
+        label: "Run REBOUND · pit wall model",
+        hint: "/projects/rebound#pit-wall",
+        method: "SIM",
+        run: () => navigate("/projects/rebound#pit-wall"),
+      },
       ...projects
         .filter((p) => p.sim)
         .map((p) => ({

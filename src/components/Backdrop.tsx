@@ -8,6 +8,7 @@ import React, { useEffect, useRef } from "react";
  *   terrain  (About)    a topographic map you fly over as you scroll, with a lat/long graticule
  *   circuit  (Projects) a blueprint grid with circuit traces, pulses and a slow scan beam
  *   signal   (Contact)  radar rings, a rotating sweep and waveforms
+ *   track    (REBOUND)  a race circuit at night; cars in team colours brake for corners and leave light trails
  *
  * Cost control: static geometry is pre-rendered to offscreen canvases on resize and
  * blitted to a "still" canvas only when the page scrolls. A second "motion" canvas,
@@ -16,7 +17,7 @@ import React, { useEffect, useRef } from "react";
  * scene has no loop at all, and reduced motion draws a single still frame.
  */
 
-export type BackdropScene = "gateway" | "terrain" | "circuit" | "signal";
+export type BackdropScene = "gateway" | "terrain" | "circuit" | "signal" | "track";
 
 type RGB = readonly [number, number, number];
 const SAGE: RGB = [183, 209, 141];
@@ -553,7 +554,235 @@ function signal(w: number, h: number, dpr: number): Scene {
   };
 }
 
-const SCENES = { gateway, terrain, circuit, signal };
+/* -------------------------------------------------------------------------- */
+/* track: a night race circuit (REBOUND)                                       */
+/* -------------------------------------------------------------------------- */
+
+// An original circuit: long start straight, a tight hairpin, esses and a chicane.
+const CIRCUIT: [number, number][] = [
+  [0.2, 0.8], [0.45, 0.82], [0.66, 0.8], [0.8, 0.74], [0.85, 0.62], [0.79, 0.52], [0.87, 0.4], [0.88, 0.24],
+  [0.8, 0.14], [0.7, 0.18], [0.66, 0.3], [0.55, 0.38], [0.42, 0.33], [0.3, 0.18], [0.17, 0.17], [0.1, 0.3],
+  [0.15, 0.42], [0.09, 0.52], [0.1, 0.68],
+];
+const TEAM_COLORS = ["#e10600", "#ff8000", "#00d2be", "#1e41ff", "#00665e", "#38b6ff", "#6692ff", "#f0f0f0", "#22c55e", "#005aff"];
+
+function track(w: number, h: number, dpr: number): Scene {
+  const portrait = h > w * 1.1;
+  // Wide screens: the circuit takes the right side, clear of the hero copy.
+  const x0 = w >= 1024 ? 0.44 : 0.04;
+  const xs = w >= 1024 ? 0.54 : 0.92;
+  const map = ([u, v]: [number, number]): [number, number] =>
+    portrait ? [w * 0.08 + (1 - v) * w * 0.84, h * 0.06 + u * h * 0.88] : [w * (x0 + u * xs), h * 0.07 + v * h * 0.86];
+  const ctrl = CIRCUIT.map(map);
+
+  // Closed Catmull-Rom spline sampled densely, with cumulative length.
+  const pts: [number, number][] = [];
+  const N = ctrl.length;
+  const SUB = 48;
+  for (let i = 0; i < N; i++) {
+    const p0 = ctrl[(i - 1 + N) % N];
+    const p1 = ctrl[i];
+    const p2 = ctrl[(i + 1) % N];
+    const p3 = ctrl[(i + 2) % N];
+    for (let k = 0; k < SUB; k++) {
+      const t = k / SUB;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const f = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      pts.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  const M = pts.length;
+  const cum = new Float32Array(M + 1);
+  for (let i = 1; i <= M; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i % M][0] - pts[i - 1][0], pts[i % M][1] - pts[i - 1][1]);
+  const L = cum[M];
+
+  // Signed curvature per sample, lightly smoothed; drives kerbs, corner labels and car speed.
+  const curv = new Float32Array(M);
+  for (let i = 0; i < M; i++) {
+    const a = pts[(i - 3 + M) % M];
+    const b = pts[i];
+    const c = pts[(i + 3) % M];
+    const v1x = b[0] - a[0], v1y = b[1] - a[1], v2x = c[0] - b[0], v2y = c[1] - b[1];
+    const cross = v1x * v2y - v1y * v2x;
+    const len = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y) * Math.hypot(c[0] - a[0], c[1] - a[1]);
+    curv[i] = len ? (2 * cross) / len : 0;
+  }
+  const smooth = new Float32Array(M);
+  for (let i = 0; i < M; i++) {
+    let sum = 0;
+    for (let k = -8; k <= 8; k++) sum += curv[(i + k + M) % M];
+    smooth[i] = sum / 17;
+  }
+  const kmax = Math.max(...Array.from(smooth, Math.abs));
+  // Braking: speed looks ahead, so cars slow before the corner, not in it.
+  const speed = new Float32Array(M);
+  for (let i = 0; i < M; i++) {
+    let k = 0;
+    for (let a = 0; a < 40; a += 4) k = Math.max(k, Math.abs(smooth[(i + a) % M]) * (1 - a / 60));
+    speed[i] = 0.32 + 0.68 * (1 - Math.min(1, k / (kmax * 0.85)));
+  }
+
+  const width = Math.max(14, Math.min(w, h) / 34);
+  const still = offscreen(w, h, dpr);
+  const g = still.g;
+  const path = () => {
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath();
+  };
+  g.lineJoin = "round";
+  // Track edges: stroke wide, then cut the middle out.
+  path();
+  g.strokeStyle = "rgba(255, 255, 255, 0.13)";
+  g.lineWidth = width + 3;
+  g.stroke();
+  g.globalCompositeOperation = "destination-out";
+  g.lineWidth = width;
+  g.stroke();
+  g.globalCompositeOperation = "source-over";
+  g.strokeStyle = "rgba(255, 255, 255, 0.022)";
+  g.stroke();
+
+  // Kerbs on the outside of the tightest corners.
+  const normal = (i: number): [number, number] => {
+    const a = pts[(i - 1 + M) % M];
+    const b = pts[(i + 1) % M];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+  };
+  g.lineWidth = 3.2;
+  g.lineCap = "butt";
+  for (let i = 0; i < M; i += 2) {
+    if (Math.abs(smooth[i]) < kmax * 0.42) continue;
+    const [nx, ny] = normal(i);
+    const side = smooth[i] > 0 ? -1 : 1;
+    const off = (width / 2 + 2.2) * side;
+    const j = (i + 2) % M;
+    const [nx2, ny2] = normal(j);
+    g.strokeStyle = (i / 2) % 2 === 0 ? "rgba(225, 6, 0, 0.55)" : "rgba(244, 244, 242, 0.42)";
+    g.beginPath();
+    g.moveTo(pts[i][0] + nx * off, pts[i][1] + ny * off);
+    g.lineTo(pts[j][0] + nx2 * off, pts[j][1] + ny2 * off);
+    g.stroke();
+  }
+
+  // Corner numbers at curvature peaks.
+  g.font = "600 10px 'JetBrains Mono', monospace";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  let turn = 0;
+  let lastPeak = -999;
+  for (let i = 0; i < M; i++) {
+    const k = Math.abs(smooth[i]);
+    if (k < kmax * 0.5) continue;
+    let peak = true;
+    for (let d = -20; d <= 20 && peak; d++) if (Math.abs(smooth[(i + d + M) % M]) > k) peak = false;
+    if (!peak || i - lastPeak < 40) continue;
+    lastPeak = i;
+    turn += 1;
+    const [nx, ny] = normal(i);
+    const side = smooth[i] > 0 ? -1 : 1;
+    const off = (width / 2 + 16) * side;
+    g.fillStyle = "rgba(244, 244, 242, 0.34)";
+    g.fillText(`T${turn}`, pts[i][0] + nx * off, pts[i][1] + ny * off);
+  }
+
+  // Sector lines and the chequered start/finish.
+  const across = (i: number, color: string, label: string) => {
+    const [nx, ny] = normal(i);
+    g.strokeStyle = color;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(pts[i][0] - nx * (width / 2 + 5), pts[i][1] - ny * (width / 2 + 5));
+    g.lineTo(pts[i][0] + nx * (width / 2 + 5), pts[i][1] + ny * (width / 2 + 5));
+    g.stroke();
+    g.fillStyle = color;
+    g.fillText(label, pts[i][0] - nx * (width / 2 + 16), pts[i][1] - ny * (width / 2 + 16));
+  };
+  const at = (frac: number) => {
+    let i = 0;
+    while (i < M && cum[i] < frac * L) i++;
+    return i % M;
+  };
+  across(at(1 / 3), "rgba(255, 210, 31, 0.5)", "S2");
+  across(at(2 / 3), "rgba(169, 112, 255, 0.55)", "S3");
+  {
+    const i = 0;
+    const [nx, ny] = normal(i);
+    const a = Math.atan2(ny, nx);
+    const cell = width / 5;
+    g.save();
+    g.translate(pts[i][0], pts[i][1]);
+    g.rotate(a);
+    for (let r = -2.5; r < 2.5; r++)
+      for (let c = 0; c < 2; c++) {
+        g.fillStyle = (r + 2.5 + c) % 2 === 0 ? "rgba(244, 244, 242, 0.5)" : "rgba(0, 0, 0, 0.5)";
+        g.fillRect(r * cell, (c - 1) * cell, cell, cell);
+      }
+    g.restore();
+  }
+
+  // Cars: one pair per team, spread round the lap.
+  const r = rng(44);
+  const lap = 16; // seconds for a lap at full speed scale
+  const cars = Array.from({ length: 20 }, (_, i) => ({
+    s: ((i * 0.047 + r() * 0.01) % 1) * L,
+    pace: 0.94 + r() * 0.1,
+    color: TEAM_COLORS[i % TEAM_COLORS.length],
+    idx: 0,
+  }));
+  for (const c of cars) while (c.idx < M && cum[c.idx + 1] < c.s) c.idx++;
+
+  return {
+    parallax: false,
+    still(ctx) {
+      ctx.drawImage(still.c, 0, 0, w, h);
+    },
+    motion(ctx, f) {
+      ctx.lineCap = "round";
+      for (const c of cars) {
+        const v = (L / lap) * speed[c.idx] * c.pace * (1 + f.boost * 0.15);
+        c.s += v * f.dt;
+        if (c.s >= L) {
+          c.s -= L;
+          c.idx = 0;
+        }
+        while (c.idx < M - 1 && cum[c.idx + 1] < c.s) c.idx++;
+        // Light trail: longer at speed, fading in steps.
+        const trail = Math.round(10 + speed[c.idx] * 34);
+        const SEG = 4;
+        for (let k = 0; k < SEG; k++) {
+          ctx.strokeStyle = c.color;
+          ctx.globalAlpha = 0.5 * (1 - k / SEG);
+          ctx.lineWidth = 2.4 - k * 0.4;
+          ctx.beginPath();
+          const from = c.idx - Math.round((trail * k) / SEG);
+          const to = c.idx - Math.round((trail * (k + 1)) / SEG);
+          for (let j = from; j >= to; j--) {
+            const p = pts[(j + M) % M];
+            if (j === from) ctx.moveTo(p[0], p[1]);
+            else ctx.lineTo(p[0], p[1]);
+          }
+          ctx.stroke();
+        }
+        const p = pts[c.idx];
+        ctx.globalAlpha = 0.18;
+        ctx.fillStyle = c.color;
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    },
+  };
+}
+
+const SCENES = { gateway, terrain, circuit, signal, track };
 
 /* -------------------------------------------------------------------------- */
 /* Component                                                                   */

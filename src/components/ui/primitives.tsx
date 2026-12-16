@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { observeReveal } from "../../hooks/motion";
 import type { LucideIcon } from "lucide-react";
+import { DecryptedText } from "../fx/DecryptedText";
 
 /* -------------------------------------------------------------------------- */
 /* Brand icons (lucide ships no brand marks)                                   */
@@ -240,7 +241,7 @@ export const PageHeader: React.FC<{
       <div className="animate-fade-up">
         <p className="mb-7 flex items-center gap-3 font-mono text-[12px] text-ink-3">
           <span className={method === "POST" ? "text-mutation" : "text-ok"}>{method}</span>
-          <span className="text-ink-2">{path}</span>
+          <DecryptedText text={path} className="text-ink-2" />
           <span aria-hidden="true" className="h-px w-8 bg-line-strong" />
           <span>200 OK</span>
         </p>
