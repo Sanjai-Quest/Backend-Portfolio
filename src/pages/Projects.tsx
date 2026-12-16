@@ -8,7 +8,6 @@ import { Seo } from "../components/Seo";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { ButtonLink, Chip, Container, GithubIcon, PageHeader, Reveal } from "../components/ui/primitives";
 import { ReboundBanner } from "../components/rebound/ReboundBanner";
-import { EldritchAura } from "../components/fx/EldritchAura";
 import { RuneCircle } from "../components/fx/RuneCircle";
 
 /* Simulations load only when their tab is opened. */
@@ -114,7 +113,7 @@ const Console: React.FC<{ project: Project; initial: Tab }> = ({ project: p, ini
   );
 };
 
-/** DunesDay carries an emerald, sorcerous charge: see EldritchAura and `.eldritch`. */
+/** DunesDay glows emerald: see `.eldritch`, the rune circle and the title glow. */
 const GLOWING = new Set(["dunesday"]);
 
 const CaseStudy: React.FC<{ project: Project; index: number; initial: Tab }> = ({ project: p, index, initial }) => {
@@ -129,7 +128,6 @@ const CaseStudy: React.FC<{ project: Project; index: number; initial: Tab }> = (
           : "border-b border-line py-16 first:pt-6 last:border-b-0 md:py-24"
       }
     >
-      {glow && <EldritchAura />}
       <div className={glow ? "relative z-[1]" : undefined}>
         <Reveal>
           <div className="flex items-start gap-5 md:gap-8">

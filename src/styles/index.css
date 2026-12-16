@@ -520,23 +520,12 @@
     radial-gradient(70% 40% at 15% 0%, rgb(40 255 110 / 0.06), transparent 70%),
     rgb(6 14 9 / 0.72);
 }
-/* The aura breathes: an outer glow whose opacity rises and falls (compositor only). */
-.eldritch::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
+/* A simple, steady outer glow: a green edge and a soft halo. */
+.eldritch {
+  border: 1px solid rgb(77 255 124 / 0.55);
   box-shadow:
-    0 0 40px 2px rgb(40 255 110 / 0.22),
-    0 0 120px 10px rgb(20 200 80 / 0.12),
-    inset 0 0 60px rgb(40 255 110 / 0.08);
-  animation: aura-breathe 3.6s ease-in-out infinite;
-}
-@keyframes aura-breathe {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
+    0 0 28px rgb(40 255 110 / 0.22),
+    inset 0 0 40px rgb(40 255 110 / 0.06);
 }
 .eldritch-title {
   position: relative;
@@ -603,13 +592,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 0 1px rgb(77 255 124 / 0.35), inset 0 0 22px rgb(40 255 110 / 0.18);
-  animation: aura-breathe 3.6s ease-in-out infinite;
+  box-shadow: inset 0 0 0 1px rgb(77 255 124 / 0.35), inset 0 0 22px rgb(40 255 110 / 0.14);
 }
 @media (prefers-reduced-motion: reduce) {
-  .eldritch::before,
   .eldritch-title::after,
-  .eldritch-row::after,
   .rune-outer,
   .rune-inner {
     animation: none !important;
