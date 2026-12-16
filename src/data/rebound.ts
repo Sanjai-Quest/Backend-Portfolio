@@ -9,6 +9,8 @@ export const rebound = {
   title: "REBOUND",
   kicker: "Formula 1 post-pit-stop pace prediction",
   repo: "https://github.com/Sanjai-Quest/Rebound_F1",
+  /** The project's own Streamlit app (Community Cloud: may take a few seconds to wake). */
+  app: "https://reboundf1.streamlit.app/",
   path: "/projects/rebound",
   question:
     "After a tyre change, how much faster (or slower) are a driver's first two racing laps than the three clean laps before the stop?",

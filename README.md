@@ -57,7 +57,7 @@ Each simulation sits inside its own case study, next to the architecture diagram
 
 | Project | What it is | Stack |
 | :--- | :--- | :--- |
-| [REBOUND](https://github.com/Sanjai-Quest/Rebound_F1) | F1 post-pit-stop pace prediction: nine NumPy models, pre-registered and scored once on the unseen 2025 and 2026 seasons | Python, NumPy, pandas, Streamlit, pytest |
+| [REBOUND](https://github.com/Sanjai-Quest/Rebound_F1) | F1 post-pit-stop pace prediction: nine NumPy models, pre-registered and scored once on the unseen 2025 and 2026 seasons ([live app](https://reboundf1.streamlit.app/)) | Python, NumPy, pandas, Streamlit, pytest |
 | [DevSecWatch](https://github.com/Sanjai-Quest/DevSecWatch) | AI-powered vulnerability analysis on Spring Boot microservices | Spring Boot, RabbitMQ, PostgreSQL, Redis, FastAPI, Groq LLM, WebSocket |
 | [TriNetra AI](https://github.com/Sanjai-Quest/TriNetra-AI) | Return-fraud detection, **2nd place at HackHustle 2.0** | Spring Boot, Kafka (Redpanda), FastAPI, NetworkX, Celery, D3.js |
 | [PlanWizz](https://github.com/Sanjai-Quest/PlanWiz_TimeTable-SEC) | CSP-based clash-free timetable generator from enrollment PDFs ([live demo](https://planwizz-frontend-2x1o.onrender.com/)) | Spring Boot, Java, React, CSP |
@@ -65,7 +65,7 @@ Each simulation sits inside its own case study, next to the architecture diagram
 | [CineScope](https://github.com/Sanjai-Quest/CineScope) | Relational ingestion and ORM foundations | Spring Boot, MySQL, JPA/Hibernate |
 | [ChatBotV2](https://github.com/Sanjai-Quest/ChatBotV2) | Redis-cached customer-support chatbot, built during the Retech AI internship | FastAPI, Redis, scikit-learn, Groq LLM, pytest |
 
-Render-hosted demos run on a free tier; the first request can take 20–50s to wake up.
+Render-hosted demos and the Streamlit app run on free tiers; the first request can take a while to wake up.
 
 ---
 
