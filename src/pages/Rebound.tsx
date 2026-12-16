@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Flag } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Flag } from "lucide-react";
 import { Seo } from "../components/Seo";
 import { Container, GithubIcon, Reveal } from "../components/ui/primitives";
 import { StartLights } from "../components/fx/StartLights";
@@ -203,6 +203,16 @@ export const Rebound: React.FC = () => {
                 <GithubIcon size={16} /> Source on GitHub
               </span>
             </a>
+            <a
+              href={rebound.app}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="f1-skew inline-flex min-h-12 items-center border border-white/20 px-6 text-white/85 transition-colors hover:border-white/50 hover:text-white"
+            >
+              <span className="f1-unskew inline-flex items-center gap-2 text-[15px] font-medium">
+                Full app <ExternalLink size={15} aria-hidden="true" />
+              </span>
+            </a>
           </div>
 
           <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-white/10 md:grid-cols-4">
@@ -281,6 +291,13 @@ export const Rebound: React.FC = () => {
           <Reveal>
             <PitWall teams={teamColors} />
           </Reveal>
+          <p className="mt-4 font-mono text-[12px] text-white/50">
+            The project's own Streamlit app has all six views, including season results and every stop of 2025 and 2026:{" "}
+            <a href={rebound.app} target="_blank" rel="noopener noreferrer" className="text-white underline decoration-[var(--f1-red)] underline-offset-4 hover:text-[var(--f1-red)]">
+              reboundf1.streamlit.app
+            </a>
+            . It may take a few seconds to wake up.
+          </p>
         </Container>
       </section>
 
@@ -338,6 +355,14 @@ export const Rebound: React.FC = () => {
                   className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/20 px-4 text-[14px] text-white transition-colors hover:border-white/50"
                 >
                   <GithubIcon size={15} /> Read the code
+                </a>
+                <a
+                  href={rebound.app}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/20 px-4 text-[14px] text-white transition-colors hover:border-white/50"
+                >
+                  Live app <ExternalLink size={14} aria-hidden="true" />
                 </a>
                 <Link to="/projects" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-4 text-[14px] font-semibold text-black transition-colors hover:bg-white/85">
                   More projects <ArrowRight size={15} aria-hidden="true" />

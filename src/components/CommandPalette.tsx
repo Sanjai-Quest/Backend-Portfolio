@@ -111,6 +111,14 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
         run: () => window.open(profile.leetcode, "_blank", "noopener,noreferrer"),
       },
       {
+        id: "rebound-app",
+        group: "Actions",
+        label: "Open the REBOUND app",
+        hint: "reboundf1.streamlit.app",
+        icon: <FolderGit2 size={15} aria-hidden="true" />,
+        run: () => window.open("https://reboundf1.streamlit.app/", "_blank", "noopener,noreferrer"),
+      },
+      {
         id: "chatbotv2",
         group: "Actions",
         label: "Open ChatBotV2 repo",
