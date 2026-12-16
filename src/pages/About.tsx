@@ -7,6 +7,7 @@ import { Lightbox } from "../components/Lightbox";
 import { InternshipCard } from "../components/InternshipCard";
 import { FlightPath } from "../components/FlightPath";
 import { IdBadge } from "../components/IdBadge";
+import { DecryptedText } from "../components/fx/DecryptedText";
 import { ButtonLink, Chip, Container, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
 
 /** The plane parks at the last milestone reached, the one before the open "current" item. */
@@ -32,7 +33,7 @@ export const About: React.FC = () => {
           <div className="animate-fade-up">
             <p className="mb-7 flex items-center gap-3 font-mono text-[12px] text-ink-3">
               <span className="text-ok">GET</span>
-              <span className="text-ink-2">/about</span>
+              <DecryptedText text="/about" className="text-ink-2" />
               <span aria-hidden="true" className="h-px w-8 bg-line-strong" />
               <span>200 OK</span>
             </p>
@@ -241,8 +242,9 @@ export const About: React.FC = () => {
                   <p>
                     There is <strong className="font-semibold text-ink">no real backend service</strong> behind this site. The scan pipeline and
                     the claim stream in the Run it tabs are simulations, made with animation and sample data to explain each project. They do
-                    not run real infrastructure. The PlanWizz solver is the exception: it is a real backtracking search running in your browser.
-                    The only real server-side call on the whole site is the contact form.
+                    not run real infrastructure. Two things are real: the PlanWizz solver is a real backtracking search, and the REBOUND pit wall runs
+                    the project's actual frozen model, both in your browser. The only server-side calls are the contact form and one small function
+                    that fetches the live GitHub and LeetCode activity.
                   </p>
                   <p>
                     If you want to see these concepts running for real, that's what DevSecWatch (Redis, RabbitMQ, PostgreSQL, Spring Boot
@@ -282,8 +284,14 @@ export const About: React.FC = () => {
           <Reveal>
             <figure className="relative mx-auto max-w-4xl text-center">
               <Quote size={32} className="mx-auto text-accent/60" aria-hidden="true" />
-              <blockquote className="mt-6 font-display text-3xl font-medium leading-snug tracking-[-0.005em] text-ink md:text-[2.6rem] md:leading-[1.2]">
-                {profile.mission}
+              <blockquote className="scroll-reveal mt-6 font-display text-3xl font-medium leading-snug tracking-[-0.005em] text-ink md:text-[2.6rem] md:leading-[1.2]">
+                {profile.mission.split(" ").map((w, i) => (
+                  <React.Fragment key={i}>
+                    <span className="w" style={{ ["--i" as string]: i }}>
+                      {w}
+                    </span>{" "}
+                  </React.Fragment>
+                ))}
               </blockquote>
               <figcaption className="mt-6 font-mono text-sm text-ink-3">— {profile.name}</figcaption>
             </figure>

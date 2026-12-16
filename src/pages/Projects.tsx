@@ -7,6 +7,7 @@ import { ArchDiagram } from "../components/ArchDiagram";
 import { Seo } from "../components/Seo";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { ButtonLink, Chip, Container, GithubIcon, PageHeader, Reveal } from "../components/ui/primitives";
+import { ReboundBanner } from "../components/rebound/ReboundBanner";
 
 /* Simulations load only when their tab is opened. */
 const SIMS: Partial<Record<string, React.LazyExoticComponent<React.FC>>> = {
@@ -215,18 +216,24 @@ export const Projects: React.FC = () => {
     <>
       <Seo
         title="Work — Sanjai L"
-        description="Backend case studies by Sanjai L with runnable simulations: DevSecWatch (Spring Boot microservices, RabbitMQ, Redis), TriNetra AI (Kafka fraud detection), PlanWizz (CSP scheduling), DunesDay (XGBoost + SHAP), CineScope (Spring Boot / MySQL)."
+        description="Case studies by Sanjai L with runnable demos: REBOUND (F1 pit-stop pace prediction, the real model runs in your browser), DevSecWatch (Spring Boot microservices, RabbitMQ, Redis), TriNetra AI (Kafka fraud detection), PlanWizz (CSP scheduling), DunesDay (XGBoost + SHAP), CineScope (Spring Boot / MySQL)."
         path="/projects"
       />
       <PageHeader
         path="/projects"
         title={
           <>
-            Five systems. <span className="text-ink-3">Three you can run right here.</span>
+            Six systems. <span className="text-ink-3">Four you can run right here.</span>
           </>
         }
-        lede="Ordered by complexity, from distributed microservices down to a single-node relational service. Each one shows its real architecture. DevSecWatch, TriNetra and PlanWizz also have a Run it tab where you can watch the flow happen step by step."
+        lede="Newest first: REBOUND, an F1 machine-learning project whose frozen model you can run on this site. Then the backend systems, ordered by complexity, each with its real architecture; DevSecWatch, TriNetra and PlanWizz also have a Run it tab where you can watch the flow happen step by step."
       />
+
+      <Container className="pt-10">
+        <Reveal>
+          <ReboundBanner />
+        </Reveal>
+      </Container>
 
       <Container className="grid gap-10 pt-10 lg:grid-cols-[190px_1fr] lg:gap-14">
         <aside className="hidden lg:block" aria-label="Project index">

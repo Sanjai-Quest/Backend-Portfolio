@@ -1,13 +1,13 @@
 # GET /portfolio HTTP/1.1
 
-**Sanjai L — Backend Engineer.** A portfolio that behaves like a running system: every page is a downstream service, every route is a request, and three of the projects come with a **Run it** tab where you can drive the flow yourself.
+**Sanjai L — Backend Engineer.** A portfolio that behaves like a running system: every page is a downstream service, every route is a request, and four of the projects can be run right on the site. The newest, **REBOUND**, gets its own Formula 1 themed page where the project's real frozen model runs in your browser.
 
 **Live:** [sanjai-portfolio-two.vercel.app](https://sanjai-portfolio-two.vercel.app/)
 
 ![Home — hero with the dotted globe and photos](docs/screenshots/home.webp)
 
 > [!IMPORTANT]
-> This is a frontend site (React, TypeScript, Vite) with one small serverless function, `api/activity.ts`, that feeds the live GitHub and LeetCode section. The DevSecWatch and TriNetra pipelines on this site are **client-side simulations** with illustrative timings and scores, built to explain each design. The real implementations live in the project repositories, [DevSecWatch](https://github.com/Sanjai-Quest/DevSecWatch) and [TriNetra AI](https://github.com/Sanjai-Quest/TriNetra-AI). The PlanWizz solver demo is a real backtracking search that runs in the browser. The other real network calls are the contact form (EmailJS) and `/api/activity`.
+> This is a frontend site (React, TypeScript, Vite) with one small serverless function, `api/activity.ts`, that feeds the live GitHub and LeetCode section. The DevSecWatch and TriNetra pipelines on this site are **client-side simulations** with illustrative timings and scores, built to explain each design. The real implementations live in the project repositories, [DevSecWatch](https://github.com/Sanjai-Quest/DevSecWatch) and [TriNetra AI](https://github.com/Sanjai-Quest/TriNetra-AI). Two demos are real: the PlanWizz solver is a backtracking search, and the REBOUND pit wall runs the project's frozen Huber ridge model (ported to TypeScript and checked against the project's own predictions on all 254 stops from 2026), both in the browser. The other real network calls are the contact form (EmailJS) and `/api/activity`.
 
 ---
 
@@ -17,12 +17,13 @@
 | :--- | :--- | :--- |
 | `GET /` | gateway-service | Hero with a dotted globe arcing requests out of Chennai, proof metrics (10 ms cache hits and 68% fewer LLM calls in ChatBotV2, HackHustle 2.0, Drestein Best Event), flagship work, the Retech AI internship and ChatBotV2, skills linked to evidence, **live GitHub + LeetCode activity**, a trace-waterfall site map |
 | `GET /about` | identity-service | A lanyard ID badge you can drag, fling and flip, bio (AI first, then Java from third year), education, the Retech AI internship (ChatBotV2), milestones with a scroll-driven flight path that holds at the latest milestone, toolbox, how this site is built |
-| `GET /projects` | catalog-service | Five case studies, each with an animated architecture diagram, highlights and runtime spec. Three have a **Run it** tab |
+| `GET /projects` | catalog-service | The REBOUND banner, then five backend case studies, each with an animated architecture diagram, highlights and runtime spec. Three have a **Run it** tab |
+| `GET /projects/rebound` | catalog-service | **REBOUND**, in full F1 livery: start lights and a split-flap title, a stint replay of real lap times, the nine models as a timing tower, the **pit wall** (run the frozen model on any real 2026 stop and change the tyre call), a race-control log of how the result was protected, and the stewards' notes on why the LSTM lost |
 | `POST /contact` | messaging-service | A contact form with a live request inspector showing the payload and the measured response time |
 
 Press <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> anywhere to open the command palette.
 
-Each page also has its own full-page backdrop, drawn on one fixed canvas that follows the scroll: request packets streaming along fibre lanes on Home, a topographic map you fly over on About, a blueprint grid with circuit traces and a scan beam on Projects, and radar rings with waveforms on Contact. Static layers are pre-rendered, frames are capped at 30 fps, the loop stops in background tabs, and reduced motion gets a still frame.
+Each page also has its own full-page backdrop, drawn on two fixed canvases (a still layer and a motion layer): request packets streaming along fibre lanes on Home, a topographic map you fly over on About, a blueprint grid with circuit traces and a scan beam on Projects, radar rings with waveforms on Contact, and a night race circuit on REBOUND, where cars in team colours brake for the corners. Each scene paints its still layer only on scroll and redraws just the moving marks per frame. Static layers are pre-rendered, frames are capped at 30 fps, the loop stops in background tabs, and reduced motion gets a still frame.
 
 ### Run it — one simulation per project
 
@@ -35,6 +36,10 @@ Each simulation sits inside its own case study, next to the architecture diagram
 ### Live practice feed
 
 `GET /api/activity` is a Vercel serverless function that reads the public GitHub contribution calendar and the public LeetCode GraphQL profile, then returns one normalized JSON payload (contribution days, streaks, solved counts by difficulty, submissions, recent accepted problem). It needs no API keys. Responses are cached at Vercel's edge for 30 minutes and served stale for a day while refreshing, and each source fails on its own: if one is down, the other still renders, and if both are down the section falls back to profile links. During `npm run dev` and `npm run preview` a small Vite plugin serves the same file, so the section works locally.
+
+![REBOUND — start lights, split-flap title and the night circuit](docs/screenshots/rebound.webp)
+
+![REBOUND — the pit wall running the frozen model on a real 2026 stop](docs/screenshots/rebound-pitwall.webp)
 
 ![Home — live GitHub and LeetCode activity](docs/screenshots/activity.webp)
 
@@ -52,6 +57,7 @@ Each simulation sits inside its own case study, next to the architecture diagram
 
 | Project | What it is | Stack |
 | :--- | :--- | :--- |
+| [REBOUND](https://github.com/Sanjai-Quest/Rebound_F1) | F1 post-pit-stop pace prediction: nine NumPy models, pre-registered and scored once on the unseen 2025 and 2026 seasons | Python, NumPy, pandas, Streamlit, pytest |
 | [DevSecWatch](https://github.com/Sanjai-Quest/DevSecWatch) | AI-powered vulnerability analysis on Spring Boot microservices | Spring Boot, RabbitMQ, PostgreSQL, Redis, FastAPI, Groq LLM, WebSocket |
 | [TriNetra AI](https://github.com/Sanjai-Quest/TriNetra-AI) | Return-fraud detection, **2nd place at HackHustle 2.0** | Spring Boot, Kafka (Redpanda), FastAPI, NetworkX, Celery, D3.js |
 | [PlanWizz](https://github.com/Sanjai-Quest/PlanWiz_TimeTable-SEC) | CSP-based clash-free timetable generator from enrollment PDFs ([live demo](https://planwizz-frontend-2x1o.onrender.com/)) | Spring Boot, Java, React, CSP |
@@ -72,9 +78,13 @@ src/
   data/content.ts      # every piece of portfolio content: profile, projects, timeline, routes
   data/landmask.ts     # 2° world land mask for the globe (Natural Earth, public domain)
   data/diagrams.ts     # architecture diagrams as data (nodes + orthogonal edges)
+  data/rebound.ts      # REBOUND results, copy and colours (from the project's final report)
   components/
     ArchDiagram.tsx    # one SVG renderer for every diagram, with animated packets
-    Backdrop.tsx       # full-page canvas backdrop, one scene per page (traffic, terrain, circuit, signal)
+    Backdrop.tsx       # full-page canvas backdrop, one scene per page (traffic, terrain, circuit, signal, track)
+    rebound/           # REBOUND page: model.ts (frozen Huber ridge), StintTrace, TimingTower, PitWall, banner
+    fx/                # ReactBits-inspired effects: SplitFlap, StartLights, Odometer, BlurText, DecryptedText,
+                       #   ScrollVelocity, Magnet, ClickSpark
     Globe.tsx          # hero canvas: dotted globe with request arcs (pauses off-screen)
     FlightPath.tsx     # scroll-driven plane on the About milestones timeline
     IdBadge.tsx        # About header: lanyard ID badge with Verlet physics (drag, fling, flip)
@@ -86,17 +96,18 @@ src/
   layouts/Shell.tsx    # header, mobile menu, ⌘K palette, footer
   hooks/motion.ts      # reduced motion, in-view, shared reveal observer, spotlight
   hooks/useActivity.ts # one shared fetch of /api/activity
-  pages/               # Home, About, Projects, Contact, NotFound
+  pages/               # Home, About, Projects, Rebound, Contact, NotFound
+public/data/rebound/   # model weights, 254 stops from 2026 and 8 replays, exported from the REBOUND repo
   styles/index.css     # design tokens (Tailwind v4 @theme) and signature utilities
 ```
 
-To change content, edit `src/data/content.ts`; the pages don't hard-code any data.
+To change content, edit `src/data/content.ts`; the pages don't hard-code any data. The REBOUND data files are rebuilt from a checkout of the REBOUND repo with `python scripts/export_rebound.py <path-to-Rebound_F1>`, which also re-checks the TypeScript port's arithmetic against the project's committed predictions.
 
 ## Tech stack
 
 React 19 · TypeScript · Vite 8 · Tailwind CSS v4 · React Router 7 · React Helmet Async · EmailJS
 
-No animation library: motion is CSS transitions, the Web Animations API and canvas. Fonts (Clash Display, General Sans, JetBrains Mono) are self-hosted from `public/fonts`.
+No animation library: motion is CSS transitions, the Web Animations API and canvas. Several effects are inspired by [ReactBits](https://reactbits.dev) (Split Flap Text, Blur Text, Decrypted Text, Shiny Text, Scroll Velocity, Scroll Reveal, Magnet, Click Spark, Star Border, Glare Hover, Counter) and rewritten here without dependencies; each one is off for reduced motion. Fonts (Clash Display, General Sans, JetBrains Mono) are self-hosted from `public/fonts`.
 
 ## Run locally
 

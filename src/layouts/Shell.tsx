@@ -6,10 +6,19 @@ import { CommandPalette } from "../components/CommandPalette";
 import { Container, GithubIcon, LinkedinIcon, MethodBadge, Monogram } from "../components/ui/primitives";
 import { useSpotlight } from "../hooks/motion";
 import { Backdrop, type BackdropScene } from "../components/Backdrop";
+import { ClickSpark } from "../components/fx/ClickSpark";
 
 /** Each page gets a backdrop that matches what it is about. */
 const sceneFor = (path: string): BackdropScene =>
-  path.startsWith("/about") ? "terrain" : path.startsWith("/projects") ? "circuit" : path.startsWith("/contact") ? "signal" : "gateway";
+  path.startsWith("/projects/rebound")
+    ? "track"
+    : path.startsWith("/about")
+      ? "terrain"
+      : path.startsWith("/projects")
+        ? "circuit"
+        : path.startsWith("/contact")
+          ? "signal"
+          : "gateway";
 
 /** Scroll to top on route change, or to the hash target if present. */
 function useScrollManagement() {
@@ -73,7 +82,8 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
     document.body.style.overflow = menuOpen ? "hidden" : "";
   }, [menuOpen]);
 
-  const current = routes.find((r) => r.path === location.pathname);
+  const current =
+    routes.find((r) => r.path === location.pathname) ?? routes.find((r) => r.path !== "/" && location.pathname.startsWith(`${r.path}/`));
   const scene = sceneFor(location.pathname);
 
   return (
@@ -223,6 +233,7 @@ export const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 
       <Footer />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <ClickSpark />
     </div>
   );
 };
@@ -234,7 +245,7 @@ const Footer: React.FC = () => (
         <Logo />
         <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-3">
           This frontend is the only real runtime here: React, TypeScript, Vite and Tailwind. The pipelines in the Run it tabs are
-          client-side simulations, except the PlanWizz solver, which really runs. The real services live in the linked repositories.
+          client-side simulations, except the PlanWizz solver and the REBOUND pit-wall model, which really run. The real services live in the linked repositories.
         </p>
       </div>
       <div>

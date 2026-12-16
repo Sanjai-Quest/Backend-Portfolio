@@ -7,10 +7,14 @@ import { ArchDiagram } from "../components/ArchDiagram";
 import { HeroTerminal } from "../components/HeroTerminal";
 import { CountUp } from "../components/CountUp";
 import { InternshipCard } from "../components/InternshipCard";
+import { ReboundBanner } from "../components/rebound/ReboundBanner";
 import { ActivityPanel } from "../components/activity/ActivityPanel";
 import { Globe } from "../components/Globe";
 import { TraceWaterfall } from "../components/TraceWaterfall";
 import { Seo } from "../components/Seo";
+import { BlurText } from "../components/fx/BlurText";
+import { Magnet } from "../components/fx/Magnet";
+import { ScrollVelocity } from "../components/fx/ScrollVelocity";
 import { ButtonLink, Chip, Container, GithubIcon, LinkedinIcon, Reveal, SectionHeading, StatusPill } from "../components/ui/primitives";
 
 const award = milestones.find((m) => m.award)!;
@@ -77,14 +81,16 @@ const Hero: React.FC = () => (
     <Container className="relative grid grid-cols-1 items-center gap-16 pb-16 pt-12 md:pb-24 md:pt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:pb-32 lg:pt-24">
       <div>
         <div className="animate-fade-up mb-9 flex flex-wrap items-center gap-3">
-          <StatusPill>Open to full-time backend roles</StatusPill>
+          <StatusPill>
+            <span className="shiny">Open to full-time backend roles</span>
+          </StatusPill>
         </div>
 
         <h1
           id="hero-title"
           className="animate-fade-up font-display text-[4rem] font-semibold leading-[0.9] tracking-[-0.022em] text-ink [word-spacing:0.08em] [animation-delay:60ms] sm:text-[6rem] lg:text-[7.4rem]"
         >
-          {profile.name}
+          <BlurText text={profile.name} delay={120} />
           <span className="sr-only">, </span>
           <span className="mt-4 flex items-center gap-4 text-[0.42em] font-medium leading-none tracking-[-0.01em] text-ink-2">
             <span aria-hidden="true" className="h-[3px] w-10 rounded-full bg-accent sm:w-14" />
@@ -98,12 +104,16 @@ const Hero: React.FC = () => (
         </p>
 
         <div className="animate-fade-up mt-10 flex flex-wrap items-center gap-3 [animation-delay:180ms]">
-          <ButtonLink to="/projects" variant="primary" iconRight={ArrowRight}>
-            See the work
-          </ButtonLink>
-          <ButtonLink to={profile.resume} icon={FileDown}>
-            Résumé
-          </ButtonLink>
+          <Magnet>
+            <ButtonLink to="/projects" variant="primary" iconRight={ArrowRight}>
+              See the work
+            </ButtonLink>
+          </Magnet>
+          <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="star-border inline-flex rounded-xl">
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-[11px] bg-surface-3 px-5 text-sm font-medium text-ink transition-colors hover:bg-surface-4">
+              <FileDown size={16} aria-hidden="true" /> Résumé
+            </span>
+          </a>
           <div className="ml-1 flex items-center gap-1">
             {[
               { href: profile.github, label: "GitHub", icon: <GithubIcon size={18} /> },
@@ -204,15 +214,20 @@ const Work: React.FC = () => {
           eyebrow="Selected work"
           title={
             <>
-              Systems I've designed and shipped. <span className="text-ink-3">Three of them run in your browser.</span>
+              Systems I've designed and shipped. <span className="text-ink-3">Four of them run in your browser.</span>
             </>
           }
           action={
             <ButtonLink to="/projects" variant="ghost" iconRight={ArrowRight}>
-              All 5 case studies
+              All 6 case studies
             </ButtonLink>
           }
         />
+
+        {/* Newest: the F1 project, in its own livery. */}
+        <Reveal className="mb-5">
+          <ReboundBanner />
+        </Reveal>
 
         {/* Flagship */}
         <Reveal>
@@ -470,6 +485,13 @@ export const Home: React.FC = () => (
     />
     <Hero />
     <Proof />
+    <ScrollVelocity
+      className="border-b border-line py-7 font-display text-[1.9rem] font-semibold uppercase tracking-[-0.01em] text-ink/80 md:py-9 md:text-[2.8rem] [&>div+div]:mt-3 [&>div+div]:text-ink-3"
+      rows={[
+        ["Java", "Spring Boot", "Redis", "RabbitMQ", "Kafka", "PostgreSQL", "Docker"],
+        ["FastAPI", "Python", "NumPy", "WebSocket", "OAuth2", "Microservices", "Event streams"],
+      ]}
+    />
     <Work />
     <Experience />
     <Capabilities />
