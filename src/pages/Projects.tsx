@@ -8,6 +8,8 @@ import { Seo } from "../components/Seo";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { ButtonLink, Chip, Container, GithubIcon, PageHeader, Reveal } from "../components/ui/primitives";
 import { ReboundBanner } from "../components/rebound/ReboundBanner";
+import { EldritchAura } from "../components/fx/EldritchAura";
+import { RuneCircle } from "../components/fx/RuneCircle";
 
 /* Simulations load only when their tab is opened. */
 const SIMS: Partial<Record<string, React.LazyExoticComponent<React.FC>>> = {
@@ -112,99 +114,123 @@ const Console: React.FC<{ project: Project; initial: Tab }> = ({ project: p, ini
   );
 };
 
-const CaseStudy: React.FC<{ project: Project; index: number; initial: Tab }> = ({ project: p, index, initial }) => (
-  <article id={p.id} aria-labelledby={`${p.id}-title`} className="border-b border-line py-16 first:pt-6 last:border-b-0 md:py-24">
-    <Reveal>
-      <div className="flex items-start gap-5 md:gap-8">
-        <span
-          aria-hidden="true"
-          className="text-outline hidden select-none font-display text-[6.5rem] font-semibold leading-[0.8] tracking-[-0.04em] md:block"
-        >
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[11.5px] uppercase tracking-[0.16em] text-ink-3">
-            <span className="text-accent md:hidden">{String(index + 1).padStart(2, "0")}</span>
-            <span>{p.kicker}</span>
+/** DunesDay carries an emerald, sorcerous charge: see EldritchAura and `.eldritch`. */
+const GLOWING = new Set(["dunesday"]);
+
+const CaseStudy: React.FC<{ project: Project; index: number; initial: Tab }> = ({ project: p, index, initial }) => {
+  const glow = GLOWING.has(p.id);
+  return (
+    <article
+      id={p.id}
+      aria-labelledby={`${p.id}-title`}
+      className={
+        glow
+          ? "eldritch my-10 scroll-mt-28 px-5 py-12 sm:px-8 md:my-16 md:px-10 md:py-16"
+          : "border-b border-line py-16 first:pt-6 last:border-b-0 md:py-24"
+      }
+    >
+      {glow && <EldritchAura />}
+      <div className={glow ? "relative z-[1]" : undefined}>
+        <Reveal>
+          <div className="flex items-start gap-5 md:gap-8">
+            <span
+              aria-hidden="true"
+              className="text-outline relative hidden select-none font-display text-[6.5rem] font-semibold leading-[0.8] tracking-[-0.04em] md:block"
+            >
+              {glow && (
+                <RuneCircle className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[11rem] w-[11rem] -translate-x-1/2 -translate-y-1/2 opacity-70" />
+              )}
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-3 font-mono text-[11.5px] uppercase tracking-[0.16em] text-ink-3">
+                <span className="text-accent md:hidden">{String(index + 1).padStart(2, "0")}</span>
+                <span>{p.kicker}</span>
+              </div>
+              <div className="mt-4 flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+                <div className="max-w-2xl">
+                  <h2
+                    id={`${p.id}-title`}
+                    data-text={glow ? p.title : undefined}
+                    className={`font-display text-[2.6rem] font-semibold leading-[1] tracking-[-0.015em] md:text-6xl ${glow ? "eldritch-title" : "text-ink"}`}
+                  >
+                    {p.title}
+                  </h2>
+                  <p className="mt-5 text-lg leading-relaxed text-ink-2">{p.description}</p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-3">
+                  {p.link && (
+                    <ButtonLink to={p.link} variant="primary" icon={ExternalLink} ariaLabel={`Open the ${p.title} live demo in a new tab`}>
+                      Live demo
+                    </ButtonLink>
+                  )}
+                  <a
+                    href={p.repoLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface-3/70 px-5 text-sm font-medium text-ink transition-colors hover:border-accent/50 hover:bg-surface-4"
+                  >
+                    <GithubIcon size={16} />
+                    Source code
+                    <ArrowUpRight size={14} aria-hidden="true" className="text-ink-3" />
+                  </a>
+                </div>
+              </div>
+              {(p.recognition || p.warning) && (
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {p.recognition && (
+                    <span className="inline-flex items-center gap-2 rounded-full border border-warn/30 bg-warn/10 px-3 py-1.5 font-mono text-xs text-warn">
+                      <Trophy size={13} aria-hidden="true" /> {p.recognition}
+                    </span>
+                  )}
+                  {p.warning && (
+                    <span className="inline-flex items-start gap-2 rounded-xl border border-line-strong bg-surface-2 px-3 py-1.5 text-[13px] text-ink-3">
+                      <Clock size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-warn" /> {p.warning}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-          <div className="mt-4 flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
-            <div className="max-w-2xl">
-              <h2 id={`${p.id}-title`} className="font-display text-[2.6rem] font-semibold leading-[1] tracking-[-0.015em] text-ink md:text-6xl">
-                {p.title}
-              </h2>
-              <p className="mt-5 text-lg leading-relaxed text-ink-2">{p.description}</p>
+        </Reveal>
+
+        <Reveal>
+          <Console project={p} initial={initial} />
+        </Reveal>
+
+        <div className="mt-12 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
+          <Reveal>
+            <h3 className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-ink-3">What it does</h3>
+            <ul className="mt-5 grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
+              {p.highlights.map((h) => (
+                <li key={h} className="flex gap-3 text-[15px] leading-relaxed text-ink-2">
+                  <span aria-hidden="true" className="mt-[9px] h-[5px] w-[5px] shrink-0 rotate-45 bg-accent/80" />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal delay={0.06}>
+            <h3 className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-ink-3">Runtime spec</h3>
+            <dl className="mt-5 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface-2/70">
+              {p.specs.map((s) => (
+                <div key={s.label} className="flex items-baseline justify-between gap-4 px-4 py-3">
+                  <dt className="font-mono text-xs text-ink-3">{s.label}</dt>
+                  <dd className="text-right text-[14.5px] text-ink">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {p.tech.map((t) => (
+                <Chip key={t}>{t}</Chip>
+              ))}
             </div>
-            <div className="flex shrink-0 flex-wrap gap-3">
-              {p.link && (
-                <ButtonLink to={p.link} variant="primary" icon={ExternalLink} ariaLabel={`Open the ${p.title} live demo in a new tab`}>
-                  Live demo
-                </ButtonLink>
-              )}
-              <a
-                href={p.repoLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface-3/70 px-5 text-sm font-medium text-ink transition-colors hover:border-accent/50 hover:bg-surface-4"
-              >
-                <GithubIcon size={16} />
-                Source code
-                <ArrowUpRight size={14} aria-hidden="true" className="text-ink-3" />
-              </a>
-            </div>
-          </div>
-          {(p.recognition || p.warning) && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              {p.recognition && (
-                <span className="inline-flex items-center gap-2 rounded-full border border-warn/30 bg-warn/10 px-3 py-1.5 font-mono text-xs text-warn">
-                  <Trophy size={13} aria-hidden="true" /> {p.recognition}
-                </span>
-              )}
-              {p.warning && (
-                <span className="inline-flex items-start gap-2 rounded-xl border border-line-strong bg-surface-2 px-3 py-1.5 text-[13px] text-ink-3">
-                  <Clock size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-warn" /> {p.warning}
-                </span>
-              )}
-            </div>
-          )}
+          </Reveal>
         </div>
       </div>
-    </Reveal>
-
-    <Reveal>
-      <Console project={p} initial={initial} />
-    </Reveal>
-
-    <div className="mt-12 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
-      <Reveal>
-        <h3 className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-ink-3">What it does</h3>
-        <ul className="mt-5 grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
-          {p.highlights.map((h) => (
-            <li key={h} className="flex gap-3 text-[15px] leading-relaxed text-ink-2">
-              <span aria-hidden="true" className="mt-[9px] h-[5px] w-[5px] shrink-0 rotate-45 bg-accent/80" />
-              {h}
-            </li>
-          ))}
-        </ul>
-      </Reveal>
-      <Reveal delay={0.06}>
-        <h3 className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-ink-3">Runtime spec</h3>
-        <dl className="mt-5 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface-2/70">
-          {p.specs.map((s) => (
-            <div key={s.label} className="flex items-baseline justify-between gap-4 px-4 py-3">
-              <dt className="font-mono text-xs text-ink-3">{s.label}</dt>
-              <dd className="text-right text-[14.5px] text-ink">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-5 flex flex-wrap gap-2">
-          {p.tech.map((t) => (
-            <Chip key={t}>{t}</Chip>
-          ))}
-        </div>
-      </Reveal>
-    </div>
-  </article>
-);
+    </article>
+  );
+};
 
 export const Projects: React.FC = () => {
   const ids = useMemo(() => projects.map((p) => p.id), []);

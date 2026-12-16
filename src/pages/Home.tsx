@@ -300,10 +300,10 @@ const Work: React.FC = () => {
         <Reveal>
           <ul className="mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
             {others.map((p) => (
-              <li key={p.id} className="bg-surface-2">
+              <li key={p.id} className={p.id === "dunesday" ? "eldritch-row" : "bg-surface-2"}>
                 <Link to={`/projects#${p.id}`} className="group flex min-h-20 items-center justify-between gap-4 px-6 py-5 transition-colors hover:bg-surface-3">
                   <span className="min-w-0">
-                    <span className="block font-display text-xl font-semibold text-ink">{p.title}</span>
+                    <span className={`block font-display text-xl font-semibold ${p.id === "dunesday" ? "eldritch-title" : "text-ink"}`}>{p.title}</span>
                     <span className="block truncate font-mono text-[11.5px] text-ink-3">{p.kicker}</span>
                   </span>
                   <ArrowUpRight size={18} className="shrink-0 text-ink-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
