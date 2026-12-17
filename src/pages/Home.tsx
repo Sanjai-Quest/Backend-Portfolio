@@ -337,6 +337,7 @@ const Experience: React.FC = () => (
                 <span className="font-mono text-[11px] uppercase tracking-[0.18em]">Education</span>
               </div>
               <h3 className="mt-4 font-display text-2xl font-semibold tracking-[-0.01em] text-ink">{education.college}</h3>
+              <p className="mt-1.5 text-[14.5px] text-ink-2">{education.degree}</p>
               <dl className="mt-6 grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-line bg-bg/50 p-4">
                   <dt className="font-mono text-[10.5px] uppercase tracking-wider text-ink-3">Status</dt>

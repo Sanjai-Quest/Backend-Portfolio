@@ -36,6 +36,8 @@ export const education = {
   college: "Saveetha Engineering College",
   year: "Final year",
   cgpa: "8.16",
+  degree: "B.Tech, Artificial Intelligence and Data Science",
+  period: "Sep 2023 – May 2027",
 };
 
 /** Live practice feeds shown on the home page (served by /api/activity). */
@@ -232,9 +234,10 @@ export const projects: Project[] = [
     kicker: "Distributed vulnerability analyzer",
     description:
       "An AI-powered security vulnerability analysis platform built using a distributed microservices architecture.",
-    tech: ["Spring Boot", "RabbitMQ", "PostgreSQL", "Redis", "FastAPI", "Groq LLM", "WebSocket", "OAuth2"],
+    tech: ["Spring Boot", "Semgrep", "RabbitMQ", "PostgreSQL", "Redis", "FastAPI", "Groq LLM", "WebSocket", "OAuth2"],
     highlights: [
       "Microservices architecture with API gateway proxy and background job delegation",
+      "Scans code with Semgrep (run in a Docker sandbox) and suggests an LLM-written fix for each finding",
       "Asynchronous repository cloning and vulnerability scanning workflow",
       "RabbitMQ task coordination across scan, AI enrichment, and cancellation queues",
       "Python AI agent enricher powered by Groq's Llama-3.3-70b",
@@ -295,18 +298,20 @@ export const projects: Project[] = [
     title: "PlanWizz",
     kicker: "Constraint-satisfaction timetable engine",
     description:
-      "An intelligent timetable generation platform that transforms raw university enrollment PDFs into optimized, clash-free academic schedules.",
+      "An intelligent timetable generation platform that transforms raw university enrollment PDFs into optimized, clash-free academic schedules. 700+ students registered to use it, replacing manual timetable planning.",
     tech: ["Spring Boot", "Java", "React", "Tailwind CSS", "PDF Processing", "CSP Algorithms"],
     highlights: [
+      "700+ students registered to use it, replacing manual timetable planning",
       "Constraint Satisfaction Problem (CSP) based scheduling engine",
       "Automatic PDF parsing for enrollment data",
       "Clash-free timetable generation",
-      "Support for hard constraints and user preferences",
+      "Backtracking with early constraint checks: faculty preferences, free weekdays, time-slot clashes and course-load limits",
       "Searchable course selection",
       "Responsive React interface",
       "Production-ready Spring Boot backend architecture",
     ],
     specs: [
+      { label: "Users", value: "700+ students registered" },
       { label: "Data store", value: "In-memory store" },
       { label: "Architecture", value: "Monolith" },
       { label: "Deployment", value: "Render PaaS" },
@@ -408,20 +413,28 @@ export const milestones: Milestone[] = [
     tech: ["Java", "Spring Boot", "PostgreSQL", "REST APIs"],
   },
   {
+    date: "2025",
+    title: "No Code Rush · 2nd Prize",
+    subtitle: "Hackathon · six hours",
+    description:
+      "Developed backend components and student-profile data structures for a career-guidance platform, built in a six-hour hackathon. Won 2nd prize.",
+    tech: ["Backend", "Data Structures", "Hackathon"],
+  },
+  {
     date: "Dec 2025",
     title: "PlanWizz Engine Design",
     subtitle: "Constraint Satisfaction Problem",
     description:
-      "Engineered a constraint-based scheduling processor that parses complex raw enrollment PDFs and automatically compiles conflict-free course combinations. Solved high-dimensional schedule optimization.",
+      "Engineered a constraint-based scheduling processor that parses complex raw enrollment PDFs and automatically compiles conflict-free course combinations. 700+ students registered to use it, replacing manual timetable planning.",
     tech: ["Spring Boot", "CSP Algorithms", "PDF Parsing", "React"],
     href: "/projects#planwizz",
   },
   {
-    date: "Jan 2026",
+    date: "Jan – Oct 2026",
     title: "DevSecWatch Integration",
     subtitle: "Distributed Vulnerability Analyzer",
     description:
-      "Built a vulnerability scanning pipeline using microservices and background job brokers to perform code analytics asynchronously. Integrated AI explaining agents for reporting threat levels.",
+      "Built a vulnerability scanning pipeline using microservices and background job brokers: Semgrep scans each repository and an LLM explains every finding and suggests a fix, stored with the report in PostgreSQL.",
     tech: ["RabbitMQ", "Semgrep", "Redis Caching", "Spring Security", "Docker"],
     href: "/projects#devsecwatch",
   },
