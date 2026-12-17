@@ -210,6 +210,8 @@ export const About: React.FC = () => {
                 <GraduationCap size={22} className="text-accent" aria-hidden="true" />
                 <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-3">Education</p>
                 <p className="mt-2 font-display text-2xl font-semibold tracking-[-0.005em] text-ink">{education.college}</p>
+                <p className="mt-2 text-[15px] text-ink-2">{education.degree}</p>
+                <p className="mt-1 font-mono text-xs text-ink-3">{education.period}</p>
                 <div className="mt-auto grid grid-cols-2 gap-3 pt-8">
                   <div className="rounded-xl border border-line bg-bg/50 p-4">
                     <p className="font-mono text-[11px] uppercase text-ink-3">Year</p>
