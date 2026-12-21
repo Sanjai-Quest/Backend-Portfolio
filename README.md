@@ -1,6 +1,6 @@
 # GET /portfolio HTTP/1.1
 
-**Sanjai L — Backend Engineer.** A portfolio that behaves like a running system: every page is a downstream service, every route is a request, and four of the projects can be run right on the site. The newest, **REBOUND**, gets its own Formula 1 themed page where the project's real frozen model runs in your browser.
+**Sanjai L — Backend Engineer.** A portfolio that behaves like a running system: every page is a downstream service, every route is a request, and five of the projects can be run right on the site. The newest, **REBOUND**, gets its own Formula 1 themed page where the project's real frozen model runs in your browser.
 
 **Live:** [sanjai-portfolio-two.vercel.app](https://sanjai-portfolio-two.vercel.app/)
 
@@ -17,7 +17,7 @@
 | :--- | :--- | :--- |
 | `GET /` | gateway-service | Hero with a dotted globe arcing requests out of Chennai, proof metrics (10 ms cache hits and 68% fewer LLM calls in ChatBotV2, HackHustle 2.0, Drestein Best Event), flagship work, the Retech AI internship and ChatBotV2, skills linked to evidence, **live GitHub + LeetCode activity**, a trace-waterfall site map |
 | `GET /about` | identity-service | A lanyard ID badge you can drag, fling and flip, bio (AI first, then Java from third year), education, the Retech AI internship (ChatBotV2), milestones with a scroll-driven flight path that holds at the latest milestone, toolbox, how this site is built |
-| `GET /projects` | catalog-service | The REBOUND banner, then five backend case studies, each with an animated architecture diagram, highlights and runtime spec. Three have a **Run it** tab |
+| `GET /projects` | catalog-service | The REBOUND banner, then six case studies, each with an animated architecture diagram, highlights and runtime spec. Four have a **Run it** tab (DevSecWatch, Reel Agent, TriNetra, PlanWizz) |
 | `GET /projects/rebound` | catalog-service | **REBOUND**, in full F1 livery: start lights and a split-flap title, a stint replay of real lap times, the nine models as a timing tower, the **pit wall** (run the frozen model on any real 2026 stop and change the tyre call), a race-control log of how the result was protected, and the stewards' notes on why the LSTM lost |
 | `POST /contact` | messaging-service | A contact form with a live request inspector showing the payload and the measured response time |
 
@@ -31,6 +31,7 @@ Each simulation sits inside its own case study, next to the architecture diagram
 
 - **DevSecWatch: scan pipeline.** The gateway answers `202 Accepted` and publishes to `scan.jobs`. The worker clones the repo and checks Redis before calling the OSV API; scanning the storefront fork after the storefront is a cache hit. Enrichment goes through `ai.enrich` to the FastAPI + Groq service, and the report lands in PostgreSQL and is pushed over STOMP. **Cancel scan** sends a message on `scan.cancel`, and the worker checks for it between steps.
 - **TriNetra AI: claim stream.** A return claim is produced to a Redpanda topic and five detectors (image, receipt, carrier, behavioral, graph) consume it in parallel. The aggregator combines them into a 0–100 score, and any critical signal escalates the claim. High risk goes to manual review and is never denied automatically. The stats compare parallel and one-by-one wall-clock time.
+- **Reel Agent: Telegram chat.** A replay of the private bot in a Telegram-style chat, in three scenarios: share a reel (live progress, then the result card, with the code checks that keep or drop each deadline, link and item), comment for a PDF (read, attach, three setup questions, a daily set with ✅ ⏭ 🤔), and company-wise LeetCode (470 folders, pick Zoho and a period, then a daily set). Messages and buttons follow the bot's code; the Zoho list and numbers are real. The buttons work after the run.
 - **PlanWizz: CSP solver.** A real chronological-backtracking solver over five sample courses. Hard constraints ("no Friday", "no 09:00") prune sections first; step through try → clash → assign → backtrack on a weekly grid. With both constraints on, the solver proves that no timetable exists.
 
 ### Live practice feed
@@ -59,6 +60,7 @@ Each simulation sits inside its own case study, next to the architecture diagram
 | :--- | :--- | :--- |
 | [REBOUND](https://github.com/Sanjai-Quest/Rebound_F1) | F1 post-pit-stop pace prediction: nine NumPy models, pre-registered and scored once on the unseen 2025 and 2026 seasons ([live app](https://reboundf1.streamlit.app/)) | Python, NumPy, pandas, Streamlit, pytest |
 | [DevSecWatch](https://github.com/Sanjai-Quest/DevSecWatch) | AI-powered vulnerability analysis on Spring Boot microservices | Spring Boot, RabbitMQ, PostgreSQL, Redis, FastAPI, Groq LLM, WebSocket |
+| [Reel Agent](https://github.com/Sanjai-Quest/Reel_Agent) | Telegram agent that turns saved Instagram reels into checked notes, plans them into free time, finds hackathons and builds LeetCode study plans; runs 24/7 on Azure | Python, python-telegram-bot, Groq (gpt-oss-120b, Whisper), RapidOCR, yt-dlp, Gemini |
 | [TriNetra AI](https://github.com/Sanjai-Quest/TriNetra-AI) | Return-fraud detection, **2nd place at HackHustle 2.0** | Spring Boot, Kafka (Redpanda), FastAPI, NetworkX, Celery, D3.js |
 | [PlanWizz](https://github.com/Sanjai-Quest/PlanWiz_TimeTable-SEC) | CSP-based clash-free timetable generator from enrollment PDFs ([live demo](https://planwizz-frontend-2x1o.onrender.com/)) | Spring Boot, Java, React, CSP |
 | [DunesDay](https://github.com/Sanjai-Quest/DunesDay_Pred) | Explainable box-office prediction ([live demo](https://dunesday-frontend-sm6b.onrender.com/)) | XGBoost, SHAP, FastAPI, React |
@@ -91,7 +93,7 @@ src/
     activity/          # GitHub + LeetCode cards and heatmaps
     InternshipCard.tsx # Retech AI internship and ChatBotV2
     lab/               # simulation kit: useSim, Stage, packets (WAAPI), LogStream
-    sims/              # ScanPipelineSim, ClaimStreamSim, CspSim + csp.ts solver
+    sims/              # ScanPipelineSim, ReelChatSim, ClaimStreamSim, CspSim + csp.ts solver
     ui/primitives.tsx  # buttons, chips, headings, reveal-on-scroll
   layouts/Shell.tsx    # header, mobile menu, ⌘K palette, footer
   hooks/motion.ts      # reduced motion, in-view, shared reveal observer, spotlight

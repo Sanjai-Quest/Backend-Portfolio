@@ -214,12 +214,12 @@ const Work: React.FC = () => {
           eyebrow="Selected work"
           title={
             <>
-              Systems I've designed and shipped. <span className="text-ink-3">Four of them run in your browser.</span>
+              Systems I've designed and shipped. <span className="text-ink-3">Five of them run in your browser.</span>
             </>
           }
           action={
             <ButtonLink to="/projects" variant="ghost" iconRight={ArrowRight}>
-              All 6 case studies
+              All 7 case studies
             </ButtonLink>
           }
         />
@@ -267,7 +267,7 @@ const Work: React.FC = () => {
           </article>
         </Reveal>
 
-        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {rest.map((p, i) => (
             <Reveal key={p.id} delay={i * 0.08}>
               <article className="panel spot relative flex h-full flex-col p-6 md:p-8">

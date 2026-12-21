@@ -262,6 +262,40 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    id: "reelagent",
+    title: "Reel Agent",
+    kicker: "Telegram agent for saved reels",
+    description:
+      "A Telegram agent that turns saved Instagram reels into notes good enough to never rewatch them, plans them into your free time, finds hackathons that fit you, and turns creators' LeetCode PDFs into daily study plans. Runs 24/7 on a small Azure VM.",
+    tech: ["Python", "python-telegram-bot", "Groq", "Whisper", "RapidOCR", "yt-dlp", "Gemini", "Azure"],
+    highlights: [
+      "Share a reel: yt-dlp downloads it, RapidOCR reads the screen, Whisper on Groq transcribes it, and gpt-oss-120b writes the notes",
+      "The model's answer is checked in code: a deadline stays only if its exact words are in the reel, and invented links become [unverified link]",
+      "Sorts each reel into one of 17 kinds with an urgency, then plans it into your free slots: deadline first, then urgency, then oldest",
+      "Turns a creator's PDF, link or GitHub repo into a daily study plan; Stuck gives a hint, never the answer",
+      "Company-wise LeetCode: pick a company and period from a 470-folder repo and it plans that list, most asked first",
+      "Events radar: checks Devpost, Unstop, Devfolio and Luma every morning for events that fit you",
+      "Reels run on their own loop and reminders on a separate thread, so a slow website never holds up a reel",
+      "Found a silent reel-loss bug with a py-spy dump on the server: a U+2028 in a caption was splitting a queue line",
+      "Never submits, registers or pays for you: it drafts, plans and reminds",
+    ],
+    specs: [
+      { label: "Interface", value: "Telegram bot, single user" },
+      { label: "Notes engine", value: "Groq gpt-oss-120b · Gemini" },
+      { label: "Speech · OCR", value: "Whisper on Groq · RapidOCR" },
+      { label: "Storage", value: "JSON files on disk" },
+      { label: "Runtime", value: "Azure VM · systemd · 24/7" },
+    ],
+    repoLink: "https://github.com/Sanjai-Quest/Reel_Agent",
+    warning: "The bot is private: it only answers its owner, so there's no public demo. The Run it tab replays it.",
+    diagramCaption:
+      "The bot queues each shared reel; the worker downloads it, reads the screen and the audio, asks the LLM for notes, checks them against the reel's own text and sends the result card. A separate thread plans, reminds and scans event sites.",
+    sim: "Telegram chat",
+    altText:
+      "Architecture diagram of Reel Agent. An Instagram reel is shared to a Telegram bot, which appends it to an inbox queue. A reel worker downloads it with yt-dlp, runs OCR and a Whisper transcript, asks an LLM on Groq or Gemini for notes, and passes them through code checks that store results as JSON and send the result card back through the bot. A housekeeping thread reads the same data, pulls hackathons from event sites and sends plans and reminders through the bot.",
+    featured: true,
+  },
+  {
     id: "trinetra",
     title: "TriNetra AI",
     kicker: "Return-fraud detection · hackathon 2nd place",
@@ -473,6 +507,15 @@ export const milestones: Milestone[] = [
       "Predicted how much faster a driver goes after a pit stop. Nine NumPy models, each frozen and pre-registered before scoring; the Huber ridge headline model beat the median baseline on two unseen seasons, including 2026 under new car and tyre rules.",
     tech: ["Python", "NumPy", "pandas", "Streamlit", "pytest"],
     href: "/projects/rebound",
+  },
+  {
+    date: "Dec 2026",
+    title: "Reel Agent",
+    subtitle: "Telegram agent · runs 24/7 on Azure",
+    description:
+      "Built a Telegram agent that turns saved Instagram reels into checked notes, plans them into my free time with reminders, finds hackathons that fit me, and turns creators' LeetCode PDFs and repos into daily study plans.",
+    tech: ["Python", "Groq", "Whisper", "Telegram", "Azure"],
+    href: "/projects#reelagent",
   },
   {
     date: "2026",

@@ -168,8 +168,40 @@ const cinescope: Diagram = {
   ],
 };
 
+const reelagent: Diagram = {
+  width: 600,
+  height: 390,
+  legend: ["sync", "publish", "consume", "external"],
+  nodes: [
+    { id: "reel", label: "INSTAGRAM REEL", sub: "Shared to the bot", x: 20, y: 15, w: 130, tone: "client" },
+    { id: "bot", label: "TELEGRAM BOT", sub: "python-telegram-bot", x: 235, y: 15, w: 130, tone: "gateway" },
+    { id: "queue", label: "INBOX QUEUE", sub: "inbox.jsonl", x: 235, y: 95, w: 130, tone: "broker" },
+    { id: "media", label: "OCR + TRANSCRIPT", sub: "RapidOCR · Whisper", x: 20, y: 175, w: 130, tone: "ai" },
+    { id: "worker", label: "REEL WORKER", sub: "yt-dlp · ffmpeg · 5 s loop", x: 235, y: 175, w: 130, tone: "worker" },
+    { id: "llm", label: "NOTES LLM", sub: "gpt-oss-120b · Gemini", x: 450, y: 175, w: 130, tone: "external" },
+    { id: "checks", label: "CODE CHECKS", sub: "deadline · links · items", x: 235, y: 255, w: 130, tone: "service" },
+    { id: "house", label: "HOUSEKEEPING", sub: "planner · events · study", x: 450, y: 255, w: 130, tone: "worker" },
+    { id: "store", label: "DATA / JSON", sub: "results · tasks · plans", x: 235, y: 335, w: 130, tone: "data" },
+    { id: "sites", label: "EVENT SITES", sub: "Devpost · Unstop · Luma", x: 450, y: 335, w: 130, tone: "external" },
+  ],
+  edges: [
+    { d: "M 150 28 H 235", kind: "sync" },
+    { d: "M 300 55 V 95", kind: "publish" },
+    { d: "M 300 135 V 175", kind: "consume" },
+    { d: "M 235 195 H 150", kind: "sync" },
+    { d: "M 365 195 H 450", kind: "external" },
+    { d: "M 300 215 V 255", kind: "sync" },
+    { d: "M 300 295 V 335", kind: "sync" },
+    { d: "M 235 275 H 195 V 45 H 235", kind: "sync" },
+    { d: "M 515 295 V 315 H 340 V 335", kind: "sync", packet: false },
+    { d: "M 515 335 V 295", kind: "external" },
+    { d: "M 580 275 H 592 V 35 H 365", kind: "publish" },
+  ],
+};
+
 export const projectDiagrams: Record<string, Diagram> = {
   devsecwatch,
+  reelagent,
   trinetra,
   planwizz,
   dunesday,

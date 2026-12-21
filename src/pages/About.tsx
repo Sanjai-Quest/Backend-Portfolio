@@ -242,8 +242,8 @@ export const About: React.FC = () => {
                     Animations are plain CSS, the Web Animations API and one canvas, with no animation library.
                   </p>
                   <p>
-                    There is <strong className="font-semibold text-ink">no real backend service</strong> behind this site. The scan pipeline and
-                    the claim stream in the Run it tabs are simulations, made with animation and sample data to explain each project. They do
+                    There is <strong className="font-semibold text-ink">no real backend service</strong> behind this site. The scan pipeline, the
+                    Reel Agent chat and the claim stream in the Run it tabs are simulations, made with animation and sample data to explain each project. They do
                     not run real infrastructure. Two things are real: the PlanWizz solver is a real backtracking search, and the REBOUND pit wall runs
                     the project's actual frozen model, both in your browser. The only server-side calls are the contact form and one small function
                     that fetches the live GitHub and LeetCode activity.
