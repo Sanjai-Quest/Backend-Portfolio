@@ -159,8 +159,13 @@ const CaseStudy: React.FC<{ project: Project; index: number; initial: Tab }> = (
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-3">
                   {p.link && (
-                    <ButtonLink to={p.link} variant="primary" icon={ExternalLink} ariaLabel={`Open the ${p.title} live demo in a new tab`}>
-                      Live demo
+                    <ButtonLink
+                      to={p.link}
+                      variant="primary"
+                      icon={ExternalLink}
+                      ariaLabel={`${p.linkLabel ?? "Open the live demo"} (${p.title}), opens in a new tab`}
+                    >
+                      {p.linkLabel ?? "Live demo"}
                     </ButtonLink>
                   )}
                   <a
