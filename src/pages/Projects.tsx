@@ -15,6 +15,7 @@ const SIMS: Partial<Record<string, React.LazyExoticComponent<React.FC>>> = {
   devsecwatch: React.lazy(() => import("../components/sims/ScanPipelineSim").then((m) => ({ default: m.ScanPipelineSim }))),
   trinetra: React.lazy(() => import("../components/sims/ClaimStreamSim").then((m) => ({ default: m.ClaimStreamSim }))),
   planwizz: React.lazy(() => import("../components/sims/CspSim").then((m) => ({ default: m.CspSim }))),
+  reelagent: React.lazy(() => import("../components/sims/ReelChatSim").then((m) => ({ default: m.ReelChatSim }))),
 };
 
 type Tab = "architecture" | "run";
@@ -240,17 +241,17 @@ export const Projects: React.FC = () => {
     <>
       <Seo
         title="Work — Sanjai L"
-        description="Case studies by Sanjai L with runnable demos: REBOUND (F1 pit-stop pace prediction, the real model runs in your browser), DevSecWatch (Spring Boot microservices, RabbitMQ, Redis), TriNetra AI (Kafka fraud detection), PlanWizz (CSP scheduling), DunesDay (XGBoost + SHAP), CineScope (Spring Boot / MySQL)."
+        description="Case studies by Sanjai L with runnable demos: REBOUND (F1 pit-stop pace prediction, the real model runs in your browser), Reel Agent (Telegram agent for saved reels), DevSecWatch (Spring Boot microservices, RabbitMQ, Redis), TriNetra AI (Kafka fraud detection), PlanWizz (CSP scheduling), DunesDay (XGBoost + SHAP), CineScope (Spring Boot / MySQL)."
         path="/projects"
       />
       <PageHeader
         path="/projects"
         title={
           <>
-            Six systems. <span className="text-ink-3">Four you can run right here.</span>
+            Seven systems. <span className="text-ink-3">Five you can run right here.</span>
           </>
         }
-        lede="Newest first: REBOUND, an F1 machine-learning project whose frozen model you can run on this site. Then the backend systems, ordered by complexity, each with its real architecture; DevSecWatch, TriNetra and PlanWizz also have a Run it tab where you can watch the flow happen step by step."
+        lede="Newest first: REBOUND, an F1 machine-learning project whose frozen model you can run on this site. Then the systems, ordered by complexity, each with its real architecture; DevSecWatch, Reel Agent, TriNetra and PlanWizz also have a Run it tab where you can watch the flow happen step by step."
       />
 
       <Container className="pt-10">

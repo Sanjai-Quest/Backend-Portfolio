@@ -18,7 +18,7 @@ interface Span {
 const SPANS: Span[] = [
   { service: "gateway-service", method: "GET", path: "/", summary: "You are here — overview & proof", start: 0, width: 100, tone: "bg-accent", depth: 0 },
   { service: "identity-service", method: "GET", path: "/about", summary: "Bio, education, internship, timeline", start: 4, width: 26, tone: "bg-info", depth: 1 },
-  { service: "catalog-service", method: "GET", path: "/projects", summary: "5 case studies with real architecture", start: 22, width: 50, tone: "bg-ok", depth: 1 },
+  { service: "catalog-service", method: "GET", path: "/projects", summary: "REBOUND + 6 case studies with real architecture", start: 22, width: 50, tone: "bg-ok", depth: 1 },
   { service: "sim-runner", method: "SIM", path: "?run=devsecwatch", summary: "Scan pipeline, claim stream & CSP solver, runnable", start: 36, width: 32, tone: "bg-async", depth: 2 },
   { service: "messaging-service", method: "POST", path: "/contact", summary: "A real request — lands in my inbox", start: 78, width: 20, tone: "bg-mutation", depth: 1 },
 ];
