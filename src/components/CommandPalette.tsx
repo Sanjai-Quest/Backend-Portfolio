@@ -111,6 +111,14 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
         run: () => window.open(profile.leetcode, "_blank", "noopener,noreferrer"),
       },
       {
+        id: "reel-agent-bot",
+        group: "Actions",
+        label: "Open Reel Agent in Telegram",
+        hint: "t.me/ReelAgentAI_bot",
+        icon: <FolderGit2 size={15} aria-hidden="true" />,
+        run: () => window.open("https://t.me/ReelAgentAI_bot", "_blank", "noopener,noreferrer"),
+      },
+      {
         id: "rebound-app",
         group: "Actions",
         label: "Open the REBOUND app",

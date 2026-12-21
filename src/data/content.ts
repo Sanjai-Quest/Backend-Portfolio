@@ -217,6 +217,8 @@ export interface Project {
   specs: { label: string; value: string }[];
   recognition?: string;
   link?: string;
+  /** Text for the link button (default "Live demo"). */
+  linkLabel?: string;
   repoLink: string;
   repoLabel?: string;
   warning?: string;
@@ -286,8 +288,10 @@ export const projects: Project[] = [
       { label: "Storage", value: "JSON files on disk" },
       { label: "Runtime", value: "Azure VM · systemd · 24/7" },
     ],
+    link: "https://t.me/ReelAgentAI_bot",
+    linkLabel: "Open in Telegram",
     repoLink: "https://github.com/Sanjai-Quest/Reel_Agent",
-    warning: "The bot is private: it only answers its owner, so there's no public demo. The Run it tab replays it.",
+    warning: "The bot is private: it works only for its owner. Open it and it replies with a short note on what it is; the Run it tab shows the full flow.",
     diagramCaption:
       "The bot queues each shared reel; the worker downloads it, reads the screen and the audio, asks the LLM for notes, checks them against the reel's own text and sends the result card. A separate thread plans, reminds and scans event sites.",
     sim: "Telegram chat",
